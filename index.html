@@ -1,0 +1,1479 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fc">
+  <title>UniCare — Care, connected</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20352b;
+      --muted: #7d8b80;
+      --line: #e2e8e1;
+      --paper: #fff;
+      --canvas: #f6f8f4;
+      --navy: #214934;
+      --blue: #2c8051;
+      --blue-soft: #eaf4ed;
+      --teal: #32865a;
+      --teal-soft: #e9f4ec;
+      --amber: #e78b35;
+      --amber-soft: #fff2e4;
+      --rose: #c75f59;
+      --rose-soft: #fff0ec;
+      --shadow: 0 18px 48px rgba(34, 57, 83, .08);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: var(--canvas); color: var(--ink); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(44, 128, 81, .28);
+      outline-offset: 2px;
+    }
+    .app-shell { min-height: 100vh; }
+    .topbar {
+      height: 76px;
+      padding: 0 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,.92);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      backdrop-filter: blur(14px);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 235px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 12px;
+      display: grid; place-items: center; color: white;
+      background: linear-gradient(145deg, #2c8051, #e78b35);
+      box-shadow: 0 6px 15px rgba(44,128,81,.2);
+      font-size: 19px; font-weight: 800;
+    }
+    .brand-name { font-size: 18px; font-weight: 760; letter-spacing: -.5px; }
+    .brand-caption { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .role-switch {
+      display: flex; gap: 4px; background: #f1f4f8; padding: 4px;
+      border-radius: 12px;
+    }
+    .role-switch button {
+      border: 0; background: transparent; color: #748397;
+      font-size: 12px; font-weight: 650; padding: 9px 14px; border-radius: 9px;
+      transition: .18s ease;
+    }
+    .role-switch button.active { color: var(--navy); background: white; box-shadow: 0 2px 6px rgba(24,57,91,.09); }
+    .top-actions { display: flex; gap: 13px; align-items: center; min-width: 235px; justify-content: flex-end; }
+    .icon-button {
+      width: 38px; height: 38px; border: 1px solid var(--line); background: white;
+      border-radius: 11px; color: #64778c; position: relative; font-size: 16px;
+    }
+    .notification-dot { width: 7px; height: 7px; background: #ef7b82; border-radius: 50%; position: absolute; right: 8px; top: 7px; border: 1px solid white; }
+    .user-chip { display: flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 650; }
+    .avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #e7efff; color: #3976e8; font-weight: 750; }
+    .page { max-width: 1450px; margin: auto; padding: 32px 38px 56px; }
+    .eyebrow { text-transform: uppercase; letter-spacing: 1.4px; font-size: 10px; font-weight: 750; color: #8292a4; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: 28px; letter-spacing: -.8px; margin: 8px 0 7px; }
+    h2 { font-size: 17px; letter-spacing: -.25px; margin: 0; }
+    h3 { font-size: 14px; margin: 0; }
+    .subtitle { color: var(--muted); font-size: 13px; margin: 0; line-height: 1.6; }
+    .page-heading { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; }
+    .heading-actions { display: flex; align-items: center; gap: 10px; }
+    .select, .secondary-button, .primary-button {
+      border-radius: 10px; border: 1px solid var(--line); padding: 10px 13px;
+      color: #53677d; background: white; font-size: 12px; font-weight: 650;
+    }
+    .primary-button { background: var(--blue); border-color: var(--blue); color: white; box-shadow: 0 5px 13px rgba(57,118,232,.2); }
+    .primary-button:hover { background: #2f67d0; }
+    .secondary-button:hover { background: #f8faff; border-color: #cfdbeb; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 3px 12px rgba(35,58,86,.025); }
+    .card-pad { padding: 20px; }
+    .card-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 17px; }
+    .text-link { border: 0; background: none; color: var(--blue); font-size: 11px; font-weight: 700; padding: 4px; }
+    .muted { color: var(--muted); }
+    .hidden { display: none !important; }
+
+    /* Student flow */
+    .student-layout { display: grid; grid-template-columns: 1fr; gap: 0; align-items: center; max-width: none; margin: 0 auto; }
+    .student-intro { max-width: 330px; }
+    .student-intro h1 { font-size: 32px; }
+    .student-intro .subtitle { font-size: 14px; }
+    .student-benefits { margin-top: 30px; display: grid; gap: 17px; }
+    .benefit { display: flex; gap: 12px; align-items: flex-start; }
+    .benefit-icon { flex: 0 0 37px; width: 37px; height: 37px; border-radius: 12px; display: grid; place-items: center; background: var(--blue-soft); color: var(--blue); font-size: 16px; }
+    .benefit strong { display: block; font-size: 12px; margin: 2px 0 4px; }
+    .benefit span { color: var(--muted); font-size: 11px; line-height: 1.5; display: block; }
+    .phone-wrap { display: flex; justify-content: center; }
+    .phone {
+      width: 340px; min-height: 696px; padding: 9px; border-radius: 38px;
+      background: #17283e; box-shadow: 0 30px 70px rgba(28,48,72,.19);
+    }
+    .phone-screen { border-radius: 30px; min-height: 678px; overflow: hidden; background: #f7f9fc; position: relative; }
+    .phone-status { height: 26px; padding: 9px 20px 0; display: flex; justify-content: space-between; font-size: 9px; font-weight: 750; color: #344a61; }
+    .phone-header { padding: 14px 18px 17px; background: white; }
+    .phone-brand { display: flex; align-items: center; justify-content: space-between; }
+    .phone-brand .brand-mark { width: 30px; height: 30px; border-radius: 10px; font-size: 15px; }
+    .phone-greeting { margin-top: 19px; }
+    .phone-greeting small { color: var(--muted); font-size: 10px; }
+    .phone-greeting h2 { font-size: 21px; margin-top: 3px; }
+    .phone-content { padding: 15px 15px 76px; }
+    .student-tab-panel { display: none; }
+    .student-tab-panel.active { display: block; }
+    .welcome-card { padding: 17px; border-radius: 15px; background: linear-gradient(120deg, #286b48, #39885a); color: white; position: relative; overflow: hidden; }
+    .welcome-card:after { content: ""; position: absolute; width: 125px; height: 125px; border: 1px solid rgba(255,255,255,.18); border-radius: 50%; right: -25px; top: -34px; box-shadow: 0 0 0 19px rgba(255,255,255,.06), 0 0 0 40px rgba(255,255,255,.04); }
+    .welcome-card .eyebrow { color: rgba(255,255,255,.73); font-size: 8px; }
+    .welcome-card h3 { margin: 8px 0 6px; font-size: 16px; max-width: 190px; }
+    .welcome-card p { color: rgba(255,255,255,.78); font-size: 10px; margin: 0 0 12px; }
+    .welcome-card button { border: 0; border-radius: 8px; padding: 8px 10px; color: var(--navy); background: white; font-size: 10px; font-weight: 750; position: relative; z-index: 1; }
+    .phone-section-title { display: flex; justify-content: space-between; align-items: center; margin: 19px 0 10px; }
+    .phone-section-title strong { font-size: 12px; }
+    .phone-section-title button { border: 0; background: none; color: var(--blue); font-size: 9px; font-weight: 700; }
+    .appointment-mini { background: white; border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; gap: 11px; align-items: center; }
+    .date-tile { width: 40px; height: 43px; border-radius: 10px; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; align-content: center; }
+    .date-tile strong { font-size: 15px; line-height: 1.1; }
+    .date-tile span { text-transform: uppercase; font-size: 7px; font-weight: 750; }
+    .appointment-mini strong { display: block; font-size: 10px; margin-bottom: 4px; }
+    .appointment-mini span { color: var(--muted); font-size: 9px; }
+    .quick-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .quick-action { border: 1px solid var(--line); border-radius: 12px; background: white; padding: 12px 7px; text-align: center; color: var(--ink); }
+    .quick-action span { display: block; font-size: 17px; margin-bottom: 6px; }
+    .quick-action strong { font-size: 8px; }
+    .phone-nav { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,.96); border-top: 1px solid var(--line); padding: 10px 9px 14px; display: grid; grid-template-columns: repeat(4,1fr); }
+    .phone-nav button { border: 0; background: none; color: #95a2b1; font-size: 8px; display: grid; gap: 3px; justify-items: center; }
+    .phone-nav button span { font-size: 16px; }
+    .phone-nav button.active { color: var(--blue); font-weight: 750; }
+    .right-note { display: grid; gap: 14px; }
+    .next-visit-card { padding: 19px; }
+    .next-visit-card .eyebrow { font-size: 9px; }
+    .next-visit-card h3 { margin: 11px 0 5px; font-size: 15px; }
+    .next-visit-card p { color: var(--muted); font-size: 11px; margin: 0; }
+    .visit-divider { height: 1px; background: var(--line); margin: 15px 0; }
+    .visit-meta { display: flex; justify-content: space-between; font-size: 10px; color: #65778b; }
+    .visit-meta strong { color: var(--ink); }
+    .trust-card { padding: 17px; background: #f0f8f7; border-color: #dcefeb; }
+    .trust-card strong { display: block; font-size: 12px; margin: 7px 0 5px; }
+    .trust-card p { font-size: 10px; color: #6d8584; line-height: 1.5; margin: 0; }
+    .student-empty { text-align: center; padding: 30px 10px; }
+    .student-empty .benefit-icon { margin: 0 auto 12px; }
+    .student-empty h3 { margin-bottom: 6px; }
+    .student-empty p { font-size: 10px; color: var(--muted); line-height: 1.5; }
+
+    /* Staff and manager dashboards */
+    .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 15px; margin-bottom: 17px; }
+    .stat-card { padding: 18px; }
+    .stat-top { display: flex; justify-content: space-between; align-items: center; }
+    .stat-label { color: var(--muted); font-size: 11px; font-weight: 600; }
+    .stat-icon { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--blue-soft); color: var(--blue); font-size: 14px; }
+    .stat-value { font-size: 25px; letter-spacing: -.8px; font-weight: 750; margin: 13px 0 5px; }
+    .stat-foot { color: var(--muted); font-size: 10px; }
+    .trend { color: var(--teal); font-weight: 700; }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, .85fr); gap: 16px; align-items: start; }
+    .table-toolbar { display: flex; gap: 10px; align-items: center; }
+    .search-input { min-width: 150px; border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; font-size: 11px; color: var(--ink); }
+    .filter-tabs { display: flex; gap: 4px; padding: 3px; background: #f2f5f8; border-radius: 9px; }
+    .filter-tabs button { border: 0; background: none; color: var(--muted); padding: 7px 9px; border-radius: 7px; font-size: 10px; font-weight: 650; }
+    .filter-tabs button.active { background: white; color: var(--navy); box-shadow: 0 1px 3px rgba(25,52,81,.08); }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; text-align: left; }
+    th { color: #8a98a8; font-size: 9px; text-transform: uppercase; letter-spacing: .7px; font-weight: 700; padding: 11px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td { padding: 12px 8px; border-bottom: 1px solid #f0f3f6; font-size: 10px; color: #617388; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .patient-cell { display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 650; }
+    .mini-avatar { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 9px; font-size: 9px; font-weight: 750; background: #edf3ff; color: #4774c3; }
+    .status { display: inline-flex; border-radius: 20px; padding: 5px 8px; font-size: 9px; font-weight: 700; }
+    .status.waiting { color: #b47720; background: var(--amber-soft); }
+    .status.in-progress { color: #3976e8; background: var(--blue-soft); }
+    .status.checked-in { color: #159487; background: var(--teal-soft); }
+    .status.completed { color: #6b7988; background: #f0f3f6; }
+    .row-action { border: 0; background: transparent; color: var(--blue); font-size: 9px; font-weight: 700; padding: 5px; }
+    .empty-row { text-align: center; padding: 25px; color: var(--muted); }
+    .schedule-list { display: grid; gap: 0; }
+    .schedule-item { display: grid; grid-template-columns: 44px 12px 1fr; gap: 8px; min-height: 60px; }
+    .schedule-time { color: #748599; font-size: 10px; padding-top: 2px; }
+    .timeline-dot { width: 8px; height: 8px; border: 2px solid #4781e6; border-radius: 50%; margin-top: 3px; position: relative; }
+    .timeline-dot:after { content: ""; position: absolute; left: 1px; top: 7px; width: 2px; height: 48px; background: #e5ecf5; }
+    .schedule-item:last-child .timeline-dot:after { display: none; }
+    .schedule-detail { padding-bottom: 12px; }
+    .schedule-detail strong { display: block; font-size: 10px; margin-bottom: 4px; }
+    .schedule-detail span { color: var(--muted); font-size: 9px; }
+    .schedule-detail .tag { margin-top: 5px; display: inline-block; color: #4a78c4; background: #eef4ff; padding: 4px 7px; border-radius: 6px; font-size: 8px; }
+    .occupancy { padding: 18px; }
+    .occupancy-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .occupancy-top strong { font-size: 12px; }
+    .occupancy-top span { font-size: 10px; color: var(--muted); }
+    .room { display: grid; grid-template-columns: 55px 1fr 30px; align-items: center; gap: 8px; margin: 13px 0; font-size: 9px; color: #6d7f91; }
+    .room-bar { height: 6px; border-radius: 5px; background: #edf1f5; overflow: hidden; }
+    .room-bar span { display: block; height: 100%; border-radius: inherit; background: var(--teal); }
+    .room:nth-of-type(3) .room-bar span { background: #5685e2; }
+    .room:nth-of-type(4) .room-bar span { background: #e3aa54; }
+    .manager-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(290px, .9fr); gap: 16px; align-items: start; }
+    .chart-card { min-height: 284px; }
+    .legend { display: flex; gap: 14px; color: #8291a1; font-size: 9px; }
+    .legend span:before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); margin-right: 5px; }
+    .legend span:nth-child(2):before { background: #45bba8; }
+    .chart { height: 185px; display: flex; align-items: flex-end; gap: clamp(8px,2vw,20px); padding: 18px 10px 0; border-bottom: 1px solid var(--line); position: relative; }
+    .chart:before, .chart:after { content: ""; position: absolute; left: 0; right: 0; border-top: 1px dashed #edf1f5; }
+    .chart:before { top: 30%; }
+    .chart:after { top: 62%; }
+    .bar-pair { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 4px; z-index: 1; position: relative; }
+    .bar { width: min(17px, 36%); border-radius: 5px 5px 0 0; background: #5183e5; min-height: 8px; }
+    .bar.alt { background: #54bdaa; }
+    .chart-labels { display: flex; justify-content: space-between; color: #8997a7; font-size: 9px; padding: 9px 8px 0; }
+    .department-list { display: grid; gap: 14px; }
+    .department { display: grid; grid-template-columns: 1fr auto; gap: 7px 12px; align-items: center; font-size: 10px; }
+    .department strong { font-size: 10px; }
+    .department > span { color: var(--muted); font-size: 9px; }
+    .department .room-bar { grid-column: 1 / -1; height: 5px; }
+    .staff-list { display: grid; gap: 13px; }
+    .staff-row { display: flex; align-items: center; gap: 9px; }
+    .staff-row .mini-avatar { width: 31px; height: 31px; }
+    .staff-info { flex: 1; }
+    .staff-info strong { display: block; font-size: 10px; margin-bottom: 3px; }
+    .staff-info span { font-size: 9px; color: var(--muted); }
+    .staff-count { font-size: 10px; color: #53677d; font-weight: 700; }
+    .insight { padding: 15px; border-radius: 12px; background: #f0f8f7; margin-top: 16px; }
+    .insight strong { display: block; font-size: 10px; color: #257f76; margin-bottom: 5px; }
+    .insight p { color: #6d8584; font-size: 9px; line-height: 1.5; margin: 0; }
+    .manager-bottom { margin-top: 16px; }
+    .manager-bottom .card-heading { margin-bottom: 12px; }
+    .report-table td { padding-top: 10px; padding-bottom: 10px; }
+
+    /* Booking modal and notifications */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 10; background: rgba(19,35,53,.42); display: grid; place-items: center; padding: 20px; }
+    .modal { width: min(100%, 470px); background: white; border-radius: 18px; box-shadow: 0 24px 70px rgba(18,34,53,.24); overflow: hidden; }
+    .modal-head { padding: 19px 22px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+    .modal-head h2 { font-size: 16px; }
+    .close-button { border: 0; background: #f3f6f9; color: #69798a; border-radius: 8px; width: 30px; height: 30px; font-size: 17px; }
+    .modal-body { padding: 20px 22px; }
+    .progress { display: flex; gap: 6px; margin-bottom: 20px; }
+    .progress span { height: 4px; flex: 1; border-radius: 4px; background: #e9eef4; }
+    .progress span.active { background: var(--blue); }
+    .form-label { display: block; color: #62758a; font-size: 10px; font-weight: 700; margin: 15px 0 7px; }
+    .form-control { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; color: var(--ink); background: white; font-size: 11px; }
+    .choice-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; }
+    .choice { border: 1px solid var(--line); background: white; color: #64778b; padding: 11px; text-align: left; border-radius: 10px; font-size: 10px; }
+    .choice.active { color: var(--blue); border-color: #8bb0f4; background: #f3f7ff; }
+    .time-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+    .time-choice { text-align: center; }
+    .modal-footer { padding: 14px 22px 20px; display: flex; justify-content: space-between; gap: 9px; }
+    .modal-footer .primary-button { margin-left: auto; }
+    .toast { position: fixed; left: 50%; bottom: 25px; z-index: 20; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: #193753; color: white; border-radius: 11px; padding: 12px 16px; font-size: 11px; box-shadow: 0 12px 30px rgba(22,44,66,.22); transition: .22s ease; }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+    @media (max-width: 1050px) {
+      .student-layout { grid-template-columns: 1fr; max-width: none; }
+      .page { padding-left: 24px; padding-right: 24px; }
+      .dashboard-grid, .manager-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 680px) {
+      .topbar { height: auto; min-height: 68px; padding: 10px 14px; flex-wrap: wrap; gap: 10px; }
+      .brand { min-width: auto; }
+      .brand-caption, .top-actions .user-chip { display: none; }
+      .role-switch { order: 3; width: 100%; justify-content: center; }
+      .role-switch button { flex: 1; padding: 8px 5px; font-size: 10px; }
+      .top-actions { min-width: auto; }
+      .page { padding: 24px 14px 40px; }
+      .page-heading { align-items: flex-start; gap: 12px; flex-direction: column; }
+      h1 { font-size: 23px; }
+      .student-layout { display: block; }
+      .student-intro { margin: 0 auto 22px; text-align: center; }
+      .student-intro h1 { font-size: 25px; }
+      .student-benefits { display: none; }
+      .phone { width: min(100%, 340px); }
+      .stats-grid { gap: 9px; }
+      .stat-card { padding: 13px; }
+      .stat-value { font-size: 21px; }
+      .card-pad { padding: 15px; }
+      .card-heading { align-items: flex-start; flex-direction: column; }
+      .table-toolbar { width: 100%; flex-wrap: wrap; }
+      .search-input { flex: 1; }
+      .table-toolbar .filter-tabs { order: 2; }
+      .heading-actions { width: 100%; }
+      .heading-actions .select { flex: 1; }
+      .user-chip { display: none; }
+    }
+
+    .primary-button { background: var(--blue); border-color: var(--blue); box-shadow: 0 5px 13px rgba(44,128,81,.16); }
+    .primary-button:hover { background: #226b42; }
+    .secondary-button:hover { border-color: #efb16e; background: #fff8f0; }
+    .role-switch button.active { color: #245c3b; }
+    .phone { background: #214934; }
+    .phone-nav button.active, .phone-section-title button { color: var(--blue); }
+    .phone-nav button.active span { color: var(--amber); }
+    .date-tile { background: #eaf4ed; color: #2c8051; }
+    .trust-card { background: #eff6ee; border-color: #deeadc; }
+    .trust-card .benefit-icon { background: #e5f1e7; color: #2c8051; }
+    .benefit-icon { background: #eaf4ed; color: var(--blue); }
+    .avatar { background: #eaf4ed; color: #2c8051; }
+    .phone .brand-mark { background: linear-gradient(145deg, #2c8051, #e78b35); }
+
+    .workspace-page { max-width: none; padding: 22px clamp(14px, 2.5vw, 36px) 36px; }
+    .workspace { max-width: 1540px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: start; }
+    .workspace-sidebar { min-height: calc(100vh - 122px); position: sticky; top: 98px; display: flex; flex-direction: column; padding: 17px 13px; border: 1px solid var(--line); border-radius: 15px; background: #fff; box-shadow: 0 5px 20px rgba(34,57,38,.04); }
+    .sidebar-heading { display: flex; align-items: center; gap: 10px; padding: 3px 7px 21px; font-size: 13px; font-weight: 750; color: #264333; }
+    .sidebar-heading small { display: block; color: var(--muted); font-weight: 500; font-size: 10px; margin-top: 3px; }
+    .sidebar-mark { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 10px; color: white; font-size: 17px; background: linear-gradient(145deg, #2c8051, #e78b35); }
+    .sidebar-label { padding: 0 9px 8px; color: #98a398; font-size: 9px; font-weight: 750; letter-spacing: 1px; }
+    .side-nav { display: grid; gap: 4px; }
+    .side-nav button { display: flex; gap: 11px; align-items: center; width: 100%; padding: 10px 11px; border: 0; border-radius: 9px; background: transparent; color: #647568; font-size: 11px; font-weight: 600; text-align: left; }
+    .side-nav button > span { width: 17px; text-align: center; color: #879689; font-size: 14px; }
+    .side-nav button:hover { color: #255d3b; background: #f4f8f3; }
+    .side-nav button.active { color: #24633d; background: #eaf4ed; font-weight: 750; }
+    .side-nav button.active > span { color: var(--amber); }
+    .sidebar-footer { margin-top: auto; padding: 15px 3px 2px; border-top: 1px solid var(--line); display: flex; gap: 9px; align-items: center; }
+    .sidebar-user-avatar { width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; border-radius: 10px; background: #eaf4ed; color: #2c8051; font-size: 10px; font-weight: 750; }
+    .sidebar-user-avatar.orange { color: #b96c21; background: #fff0dd; }
+    .sidebar-footer > div:nth-child(2) { min-width: 0; flex: 1; }
+    .sidebar-footer strong, .sidebar-footer span { display: block; }
+    .sidebar-footer strong { font-size: 10px; }
+    .sidebar-footer span { color: var(--muted); font-size: 9px; margin-top: 3px; }
+    .sidebar-footer button { border: 0; color: #718174; background: none; font-weight: 800; letter-spacing: 1px; }
+    .workspace-main { min-width: 0; }
+    .workspace-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin: 3px 0 21px; }
+    .workspace-header h1 { font-size: 25px; margin: 6px 0 5px; letter-spacing: -.65px; }
+    .workspace-header .subtitle { font-size: 11px; }
+    .workspace-tools { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .workspace-tools .primary-button { white-space: nowrap; }
+    .connection-pill, .data-health { display: inline-flex; gap: 7px; align-items: center; border: 1px solid var(--line); border-radius: 20px; padding: 8px 10px; background: #fff; color: #607466; font-size: 10px; font-weight: 650; white-space: nowrap; }
+    .connection-pill i, .data-health i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: #3b9a5c; }
+    .data-health { cursor: pointer; }
+    .data-health.error { border-color: #efcfaa; color: #a46123; background: #fff7ec; }
+    .data-health.error i { background: var(--amber); }
+    .week-select-label { color: #68796d; font-size: 10px; font-weight: 700; }
+    .workspace-page .select { padding: 9px 11px; border-color: var(--line); color: #3b4e40; }
+
+    .staff-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 13px; margin-bottom: 12px; }
+    .staff-toolbar .search-input { width: min(320px, 40%); min-height: 36px; font-size: 11px; }
+    .staff-filters { display: flex; gap: 6px; align-items: center; }
+    .staff-filters button { border: 1px solid #dfe6dc; border-radius: 20px; background: #fff; color: #637366; padding: 7px 12px; font-size: 10px; font-weight: 650; }
+    .staff-filters button:hover { border-color: #b8d2bd; }
+    .staff-filters button.active { background: #eaf4ed; border-color: #a9cbb0; color: #245d39; }
+    .filter-count { margin-left: 3px; color: #c06f22; font-size: 9px; }
+    .conflict-banner, .manager-state { display: flex; gap: 11px; align-items: center; margin: 0 0 12px; padding: 11px 13px; border: 1px solid #f1d2ac; border-radius: 10px; background: #fff7ec; }
+    .conflict-banner > div, .manager-state > div { flex: 1; }
+    .conflict-banner strong, .conflict-banner span, .manager-state strong, .manager-state span { display: block; }
+    .conflict-banner strong, .manager-state strong { color: #604523; font-size: 10px; }
+    .conflict-banner span, .manager-state span { margin-top: 3px; color: #8e765d; font-size: 9px; }
+    .alert-icon { width: 22px; height: 22px; flex: 0 0 22px; display: grid; place-items: center; border-radius: 6px; color: white; background: var(--amber); font-size: 13px; font-weight: 800; }
+    .conflict-banner .secondary-button, .manager-state .secondary-button { padding: 7px 11px; font-size: 10px; white-space: nowrap; }
+    .staff-main-grid { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 12px; align-items: stretch; }
+    .staff-table-card, .staff-details { border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden; }
+    .staff-table th { background: #f6f8f5; color: #59695c; letter-spacing: .15px; text-transform: none; font-size: 10px; padding: 11px 10px; border-bottom: 1px solid #dfe5dd; }
+    .staff-table td { color: #445448; font-size: 10px; padding: 12px 10px; border-bottom: 1px solid #edf0ec; }
+    .staff-table tbody tr { cursor: pointer; }
+    .staff-table tbody tr:hover { background: #f8faf7; }
+    .staff-table tbody tr.selected { background: #edf5ee; box-shadow: inset 3px 0 #338256; }
+    .staff-table tbody tr.conflict-row { background: #fff8ef; }
+    .staff-table tbody tr.conflict-row.selected { background: #ffefd9; box-shadow: inset 3px 0 var(--amber); }
+    .staff-table .status-label { white-space: nowrap; }
+    .status-label .state-dot { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #98a399; }
+    .status-label[data-status="Completed"] .state-dot, .status-label[data-status="Checked in"] .state-dot { background: #31875a; }
+    .status-label[data-status="In consultation"] .state-dot { background: #2f8b61; }
+    .status-label[data-status="Booked"] .state-dot { background: #a6aea5; border: 1px solid #788579; }
+    .status-label[data-status="Late"] .state-dot, .status-label[data-status="Conflict"] .state-dot { background: var(--amber); }
+    .staff-details { padding: 15px 13px; min-height: 247px; }
+    .details-empty { color: #718073; }
+    .details-empty-icon { display: block; margin-bottom: 13px; color: #a1aea2; font-size: 19px; }
+    .details-empty strong { color: #314437; display: block; font-size: 12px; }
+    .details-empty p { color: #879488; font-size: 10px; line-height: 1.5; margin: 6px 0 0; }
+    .appointment-detail-title { margin: 0 0 13px; padding-bottom: 11px; border-bottom: 1px solid var(--line); color: #2a3e30; font-size: 13px; }
+    .detail-reason { font-size: 10px; color: #405344; line-height: 1.6; }
+    .detail-reason span { display: block; color: #7d8a7f; }
+    .detail-status { margin-top: 9px; font-size: 9px; color: #617364; }
+    .detail-actions { display: grid; gap: 6px; margin-top: 13px; }
+    .detail-actions button { min-height: 30px; border: 1px solid #dce5dc; border-radius: 6px; background: #fff; color: #34493a; font-size: 10px; font-weight: 650; }
+    .detail-actions button:hover { border-color: #8db99a; background: #f3f8f3; }
+    .detail-actions button.primary-action { color: #fff; background: #2c8051; border-color: #2c8051; }
+    .detail-actions button.primary-action:hover { background: #226b42; }
+    .free-times { margin-top: 11px; }
+    .free-times strong { display: block; margin-bottom: 7px; color: #536457; font-size: 9px; }
+    .free-time-buttons { display: flex; gap: 5px; flex-wrap: wrap; }
+    .free-time-buttons button { border: 1px solid #dce5dc; border-radius: 5px; background: #fff; padding: 6px 7px; color: #425347; font-size: 9px; }
+    .free-time-buttons button:hover { background: #eaf4ed; }
+    .staff-confirmation { margin-top: 12px; padding: 8px 9px; border: 1px solid #d8e6d9; background: #f1f7f1; color: #2f6942; font-size: 10px; font-weight: 700; }
+
+    .manager-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px; }
+    .metric-card { min-width: 0; padding: 12px 13px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    .metric-card span { display: block; color: #859186; font-size: 9px; margin-bottom: 5px; }
+    .metric-card strong { display: block; color: #25392c; font-size: 19px; line-height: 1.1; }
+    .metric-card strong small { font-size: 10px; font-weight: 600; }
+    .manager-charts { display: grid; grid-template-columns: 1.15fr .95fr .8fr; gap: 10px; }
+    .manager-card { position: relative; min-width: 0; min-height: 199px; padding: 13px 12px 11px; border: 1px solid var(--line); border-radius: 11px; background: #fff; overflow: hidden; }
+    .manager-card-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 7px; min-height: 36px; }
+    .manager-card-heading h2 { color: #2e4133; font-size: 11px; }
+    .manager-card-heading p { color: #8a968a; font-size: 8px; margin: 4px 0 0; }
+    .chart-unit { color: #9aa59a; font-size: 7px; letter-spacing: .6px; }
+    .wait-chart { position: relative; height: 130px; padding: 11px 5px 20px; display: flex; gap: 7px; align-items: stretch; border-bottom: 1px solid #e5e9e3; }
+    .wait-target { position: absolute; z-index: 1; left: 0; right: 0; top: 57%; border-top: 1px dashed #e78b35; pointer-events: none; }
+    .wait-target span { position: absolute; right: 0; top: -11px; padding-left: 3px; color: #bd762e; background: white; font-size: 7px; }
+    .wait-bar { position: relative; z-index: 2; display: flex; flex: 1; min-width: 0; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; border: 0; background: transparent; color: #67786a; padding: 0 2px; }
+    .wait-bar i { order: 2; width: 100%; max-width: 33px; min-height: 5px; border-radius: 4px 4px 0 0; background: #9aaa9b; transition: .15s ease; }
+    .wait-bar b { order: 1; color: #526454; font-size: 8px; }
+    .wait-bar span { position: absolute; bottom: -16px; color: #879387; font-size: 8px; }
+    .wait-bar:hover i, .wait-bar.selected i { background: #2c8051; }
+    .wait-bar.selected b, .wait-bar.selected span { color: #286d45; font-weight: 800; }
+    .utilisation-list { display: grid; gap: 15px; padding: 17px 0 9px; }
+    .utilisation-row { display: grid; grid-template-columns: 42px minmax(20px, 1fr) 28px; gap: 7px; align-items: center; color: #68776a; font-size: 8px; }
+    .utilisation-row strong { text-align: right; color: #445647; font-size: 8px; }
+    .utilisation-track { height: 12px; padding: 2px; border: 1px solid #e3e8e1; background: #f4f6f2; }
+    .utilisation-track i { display: block; height: 100%; background: #89978a; }
+    .utilisation-row:first-child .utilisation-track i { background: #2c8051; }
+    .utilisation-row:nth-child(2) .utilisation-track i { background: #79a27f; }
+    .chart-footnote { color: #9aa49a; font-size: 8px; padding-top: 5px; border-top: 1px solid #edf0eb; }
+    .noshow-chart { height: 125px; margin-top: 6px; position: relative; }
+    .noshow-chart svg { position: absolute; inset: 3px 0 13px; width: 100%; height: calc(100% - 16px); overflow: visible; }
+    .noshow-chart polyline { fill: none; stroke: #758779; stroke-width: 2; vector-effect: non-scaling-stroke; }
+    .noshow-point { position: absolute; z-index: 2; width: 12px; height: 12px; transform: translate(-50%, -50%); border: 2px solid #78897a; border-radius: 50%; background: white; padding: 0; }
+    .noshow-point:hover, .noshow-point.selected { border-color: #2c8051; background: #e78b35; }
+    .noshow-labels { display: flex; justify-content: space-between; color: #909b90; font-size: 8px; padding: 0 4px; }
+    .manager-day-details { min-height: 73px; margin-top: 11px; padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    .details-kicker { color: #8a968a; font-size: 8px; font-weight: 750; letter-spacing: .8px; margin-bottom: 5px; }
+    .manager-day-details h2 { color: #2d4032; font-size: 11px; }
+    .manager-day-details p { color: #69786b; font-size: 9px; margin: 5px 0 0; }
+    .manager-day-details > span { font-size: 9px; }
+    .manager-day-details .secondary-button { padding: 7px 9px; font-size: 9px; white-space: nowrap; }
+    .manager-state { min-height: 68px; }
+    .empty-state { min-height: 270px; margin-top: 10px; border-style: dashed; background: #fff; flex-direction: column; justify-content: center; text-align: center; }
+    .empty-state strong { color: #344638; font-size: 12px; }
+    .empty-state span { color: #8a968a; font-size: 10px; }
+    .error-state { min-height: 100px; padding: 18px; }
+    .error-state strong { font-size: 12px; }
+    .error-state span { font-size: 10px; }
+    .manager-data-error { opacity: .46; pointer-events: none; }
+
+    .booking-modal { width: min(100%, 438px); border: 1px solid #e6e9e3; border-radius: 16px; }
+    .booking-modal .modal-head { padding: 15px 20px; }
+    .booking-modal .modal-head h2 { font-size: 14px; }
+    .booking-modal .modal-body { min-height: 310px; padding: 18px 20px; }
+    .booking-modal .modal-footer { padding: 12px 20px 17px; }
+    .booking-step-label { color: #879387; font-size: 9px; margin: 8px 0 12px; }
+    .booking-progress { height: 5px; display: flex; gap: 5px; margin-bottom: 14px; }
+    .booking-progress span { height: 100%; flex: 1; border-radius: 6px; background: #e8ece6; }
+    .booking-progress span.active { background: #328457; }
+    .booking-step-title { margin: 0 0 13px; color: #27392d; font-size: 18px; letter-spacing: -.4px; }
+    .next-available { margin: -5px 0 8px; padding: 8px; border: 1px solid #e1e6de; border-radius: 6px; color: #5f7062; text-align: center; font-size: 9px; }
+    .booking-modal .modal-footer .primary-button:disabled { background: #e7e9e5; border-color: #e7e9e5; box-shadow: none; color: #8d968d; cursor: not-allowed; }
+    .reason-list { display: grid; gap: 7px; }
+    .reason-option { width: 100%; min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #dfe5dc; border-radius: 8px; background: white; color: #2c3d31; text-align: left; }
+    .reason-option.active { border: 2px solid #2c8051; padding: 7px 9px; background: #f3f8f3; }
+    .reason-option > span:first-child { flex: 1; }
+    .reason-option strong, .reason-option small { display: block; }
+    .reason-option strong { font-size: 10px; }
+    .reason-option small { color: #879387; margin-top: 3px; font-size: 8px; }
+    .reason-radio { width: 13px; height: 13px; border: 1px solid #aeb8ac; border-radius: 50%; }
+    .reason-option.active .reason-radio { border: 4px solid #2c8051; }
+    .booking-hint { color: #8a968a; font-size: 8px; }
+    .booking-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 8px 0 11px; }
+    .booking-day { min-height: 40px; border: 1px solid #dfe5dc; border-radius: 6px; background: #fff; color: #56685a; font-size: 8px; line-height: 1.35; }
+    .booking-day strong { display: block; color: #344638; font-size: 9px; }
+    .booking-day.active { border: 2px solid #2c8051; padding: 2px; background: #edf5ee; color: #286b44; }
+    .slot-group-title { margin: 8px 0 5px; color: #425446; font-size: 9px; font-weight: 750; }
+    .booking-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .booking-slot { min-height: 27px; border: 1px solid #d9e0d7; border-radius: 5px; background: white; color: #455649; font-size: 9px; }
+    .booking-slot:hover, .booking-slot.active { border-color: #2c8051; background: #edf5ee; color: #276c44; }
+    .booking-slot.full { border-style: dashed; background: #f4f5f2; color: #9ba39a; text-decoration: line-through; cursor: not-allowed; }
+    .booking-slot.full small { display: block; text-decoration: none; color: #a6ada5; font-size: 7px; }
+    .selected-slot-note { margin-top: 8px; padding: 7px 8px; background: #f3f5f1; color: #435446; font-size: 9px; }
+    .booking-demo-link { border: 0; background: transparent; padding: 6px 0 0; color: #b16a29; font-size: 8px; text-decoration: underline; }
+    .booking-alert { display: flex; gap: 9px; align-items: center; margin-bottom: 12px; padding: 10px; border: 1px solid #e7bd84; background: #fff7eb; color: #664a2a; font-size: 9px; line-height: 1.45; }
+    .booking-summary { display: grid; gap: 8px; margin-top: 13px; padding: 11px; border: 1px solid #e2e7df; border-radius: 8px; }
+    .booking-summary-row { display: flex; justify-content: space-between; gap: 8px; align-items: center; color: #526254; font-size: 9px; }
+    .booking-summary-row strong { color: #2f4033; font-weight: 700; }
+    .booking-summary-row button { border: 1px solid #dce3da; background: white; border-radius: 5px; padding: 5px 9px; font-size: 8px; }
+    .booking-confirmation { min-height: 275px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .confirmation-check { width: 58px; height: 58px; display: grid; place-items: center; margin-bottom: 17px; border: 2px solid #2c8051; border-radius: 50%; color: #2c8051; font-size: 29px; }
+    .booking-confirmation h3 { margin-bottom: 12px; color: #2e4133; font-size: 16px; }
+    .confirmation-ticket { width: 100%; padding: 12px; border: 1px solid #dfe5dc; text-align: left; }
+    .confirmation-ticket strong { display: block; color: #304234; font-size: 10px; margin-bottom: 5px; }
+    .confirmation-ticket span { display: block; margin-top: 4px; color: #778478; font-size: 9px; }
+    .reminder-note { margin: 10px 0 0; color: #8a968a; font-size: 8px; }
+
+    @media (max-width: 1050px) {
+      .workspace { grid-template-columns: 190px minmax(0,1fr); gap: 13px; }
+      .staff-main-grid { grid-template-columns: minmax(0,1fr) 220px; }
+      .manager-charts { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .manager-card:last-child { grid-column: 1 / -1; min-height: 170px; }
+    }
+    @media (max-width: 760px) {
+      .workspace-page { padding: 14px 12px 26px; }
+      .workspace { display: block; }
+      .workspace-sidebar { position: static; min-height: auto; margin-bottom: 14px; padding: 10px; }
+      .sidebar-heading { padding: 2px 6px 10px; }
+      .sidebar-label, .sidebar-footer { display: none; }
+      .side-nav { display: flex; overflow-x: auto; }
+      .side-nav button { min-width: max-content; width: auto; padding: 9px 10px; }
+      .workspace-header { align-items: flex-start; flex-direction: column; margin-bottom: 15px; }
+      .workspace-tools { width: 100%; }
+      .workspace-tools .select { flex: 1; }
+      .staff-main-grid { grid-template-columns: 1fr; }
+      .staff-details { min-height: 130px; }
+      .staff-toolbar { align-items: flex-start; flex-direction: column; }
+      .staff-toolbar .search-input { width: 100%; }
+      .staff-filters { width: 100%; overflow-x: auto; }
+      .staff-filters button { white-space: nowrap; }
+      .manager-stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .manager-charts { grid-template-columns: 1fr; }
+      .manager-card:last-child { grid-column: auto; }
+    }
+    @media (max-width: 470px) {
+      .workspace-tools { align-items: stretch; }
+      .connection-pill { display: none; }
+      .workspace-tools .primary-button { font-size: 10px; padding: 9px; }
+      .metric-card { padding: 10px; }
+      .metric-card strong { font-size: 17px; }
+      .manager-day-details { align-items: flex-start; flex-direction: column; }
+      .manager-day-details > span { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">+</div>
+        <div><div class="brand-name">UniCare</div><div class="brand-caption">Campus health, made simple</div></div>
+      </div>
+      <nav class="role-switch" aria-label="Choose a prototype flow">
+        <button class="active" data-role="student">A · Student mobile</button>
+        <button data-role="staff">B · Staff dashboard</button>
+        <button data-role="manager">C · Manager</button>
+      </nav>
+      <div class="top-actions">
+        <button class="icon-button" aria-label="Notifications" data-action="notifications">♧<span class="notification-dot"></span></button>
+        <div class="user-chip"><div class="avatar" id="top-avatar">AM</div><span id="top-name">Ava Morgan</span></div>
+      </div>
+    </header>
+
+    <main>
+      <section id="student-view" class="page">
+        <div class="student-layout">
+          <div class="phone-wrap">
+            <div class="phone">
+              <div class="phone-screen">
+                <div class="phone-status"><span>9:41</span><span>●●● &nbsp; ◉</span></div>
+                <div class="phone-header">
+                  <div class="phone-brand">
+                    <div class="brand" style="min-width:auto"><div class="brand-mark">+</div><div class="brand-name" style="font-size:15px">UniCare</div></div>
+                    <button class="icon-button" aria-label="Messages" data-action="messages">✉</button>
+                  </div>
+                  <div class="phone-greeting"><small id="student-greeting"></small><h2>Hi, Ava <span aria-hidden="true">☀</span></h2></div>
+                </div>
+                <div class="phone-content">
+                  <div class="student-tab-panel active" data-student-tab="home">
+                    <div class="welcome-card"><div class="eyebrow">A little care goes a long way</div><h3>Make time for your wellbeing.</h3><p>Your campus health team is here for you.</p><button data-action="book">Book an appointment&nbsp; →</button></div>
+                    <div class="phone-section-title"><strong>Your next visit</strong><button data-student-nav="appointments">See all</button></div>
+                    <div id="next-appointment" class="appointment-mini">
+                      <div class="date-tile"><strong id="next-date-day"></strong><span id="next-date-month"></span></div>
+                      <div><strong>Wellness check-in</strong><span>10:30 AM · Student Health Center</span></div>
+                    </div>
+                    <div class="phone-section-title"><strong>Quick access</strong></div>
+                    <div class="quick-actions">
+                      <button class="quick-action" data-action="book"><span>＋</span><strong>Book visit</strong></button>
+                      <button class="quick-action" data-student-nav="records"><span>▤</span><strong>My records</strong></button>
+                      <button class="quick-action" data-action="messages"><span>♡</span><strong>Get support</strong></button>
+                    </div>
+                  </div>
+                  <div class="student-tab-panel" data-student-tab="appointments">
+                    <div class="card card-pad">
+                      <div class="card-heading"><h3>My appointments</h3><button class="text-link" data-action="book">+ Book</button></div>
+                      <div id="appointment-list">
+                        <div class="appointment-mini"><div class="date-tile"><strong id="list-date-day"></strong><span id="list-date-month"></span></div><div><strong>Wellness check-in</strong><span>10:30 AM · Student Health Center</span></div></div>
+                      </div>
+                      <p class="muted" style="font-size:9px;margin:12px 0 0">Arrive 10 minutes early and bring your student ID.</p>
+                    </div>
+                  </div>
+                  <div class="student-tab-panel" data-student-tab="records">
+                    <div class="card card-pad">
+                      <div class="card-heading"><h3>My health records</h3><span class="status checked-in">Private</span></div>
+                      <div class="appointment-mini"><div class="benefit-icon">▤</div><div><strong>Visit summary</strong><span>Last updated Sep 18 · View details →</span></div></div>
+                      <div class="appointment-mini" style="margin-top:9px"><div class="benefit-icon" style="background:#fff5e3;color:#d99731">＋</div><div><strong>Health profile</strong><span>Allergies, medications and more</span></div></div>
+                    </div>
+                  </div>
+                  <div class="student-tab-panel" data-student-tab="profile">
+                    <div class="card card-pad">
+                      <div class="card-heading"><h3>My profile</h3><button class="text-link" data-action="edit-profile">Edit</button></div>
+                      <div class="appointment-mini"><div class="avatar">AM</div><div><strong>Ava Morgan</strong><span>Student · Class of 2027</span></div></div>
+                      <div class="visit-divider"></div><div class="visit-meta"><span>Campus</span><strong>North Campus</strong></div>
+                      <div class="visit-divider"></div><div class="visit-meta"><span>Student email</span><strong>ava.m@uni.edu</strong></div>
+                    </div>
+                  </div>
+                </div>
+                <nav class="phone-nav" aria-label="Student navigation">
+                  <button class="active" data-student-nav="home"><span>⌂</span>Home</button>
+                  <button data-student-nav="appointments"><span>▦</span>Visits</button>
+                  <button data-student-nav="records"><span>▤</span>Records</button>
+                  <button data-student-nav="profile"><span>◉</span>Profile</button>
+                </nav>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <section id="staff-view" class="page workspace-page hidden">
+        <div class="workspace">
+          <aside class="workspace-sidebar" aria-label="Staff navigation">
+            <div class="sidebar-heading"><span class="sidebar-mark">+</span><span>UniCare Staff<small>North Campus Clinic</small></span></div>
+            <div class="sidebar-label">WORKSPACE</div>
+            <nav class="side-nav">
+              <button class="active" data-staff-nav="today"><span>▦</span>Today</button>
+              <button data-staff-nav="appointments"><span>▤</span>Appointments</button>
+              <button data-staff-nav="schedule"><span>◷</span>Schedule</button>
+              <button data-staff-nav="students"><span>♙</span>Students</button>
+            </nav>
+            <div class="sidebar-footer"><div class="sidebar-user-avatar">JL</div><div><strong>Jordan Lee</strong><span>Care team</span></div><button aria-label="Staff settings" data-action="staff-settings">···</button></div>
+          </aside>
+          <div class="workspace-main">
+            <div class="workspace-header">
+              <div><div class="eyebrow">Monday clinic · North Campus</div><h1>Today’s appointments</h1><p class="subtitle" id="staff-date-label"></p></div>
+              <div class="workspace-tools"><span class="connection-pill"><i></i> Clinic online</span><button class="primary-button" data-action="staff-add-appointment">＋ New appointment</button></div>
+            </div>
+            <div class="staff-toolbar">
+              <input class="search-input" id="staff-search" type="search" placeholder="Search by time, student or reason…" aria-label="Search appointments">
+              <div class="staff-filters" role="group" aria-label="Filter appointments">
+                <button class="active" data-staff-filter="all">All</button>
+                <button data-staff-filter="waiting">Waiting</button>
+                <button data-staff-filter="late">Late</button>
+                <button data-staff-filter="conflicts">Conflicts <span class="filter-count">2</span></button>
+              </div>
+            </div>
+            <div id="staff-conflict-banner" class="conflict-banner hidden"><span class="alert-icon">!</span><div><strong>Double booking: S-1107 and S-1131 at 10:30 with Dr Okello.</strong><span>Review the conflict and move one appointment.</span></div><button class="secondary-button" data-action="review-conflict">Review</button></div>
+            <div class="staff-main-grid">
+              <div class="staff-table-card">
+                <div class="table-wrap">
+                  <table class="staff-table">
+                    <thead><tr><th>Time</th><th>Student</th><th>Reason</th><th>Status</th></tr></thead>
+                    <tbody id="appointment-rows"></tbody>
+                  </table>
+                </div>
+              </div>
+              <aside id="staff-details" class="staff-details">
+                <div class="details-empty"><span class="details-empty-icon">↖</span><strong>Details</strong><p>Select an appointment to see its details and actions.</p></div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="manager-view" class="page workspace-page hidden">
+        <div class="workspace">
+          <aside class="workspace-sidebar" aria-label="Manager navigation">
+            <div class="sidebar-heading"><span class="sidebar-mark">+</span><span>UniCare Manager<small>Operations portal</small></span></div>
+            <div class="sidebar-label">ANALYTICS</div>
+            <nav class="side-nav">
+              <button class="active" data-manager-nav="overview"><span>▦</span>Overview</button>
+              <button data-manager-nav="appointments"><span>▤</span>Appointments</button>
+              <button data-manager-nav="capacity"><span>▥</span>Utilisation</button>
+              <button data-manager-nav="reports"><span>▧</span>Reports</button>
+            </nav>
+            <div class="sidebar-footer"><div class="sidebar-user-avatar orange">PC</div><div><strong>Priya Carter</strong><span>Clinic manager</span></div><button aria-label="Manager settings" data-action="manager-settings">···</button></div>
+          </aside>
+          <div class="workspace-main">
+            <div class="workspace-header">
+              <div><div class="eyebrow">Operations dashboard</div><h1>Weekly overview</h1><p class="subtitle">Clinic access and care delivery at a glance.</p></div>
+              <div class="workspace-tools">
+                <label class="week-select-label" for="manager-period">Week:</label>
+                <select class="select" id="manager-period" aria-label="Choose week"><option value="this-week">This week</option><option value="empty-week">14 – 18 Dec</option></select>
+                <button class="data-health" data-action="simulate-data-error"><i></i> Data connected</button>
+              </div>
+            </div>
+            <div id="manager-error-state" class="manager-state error-state hidden"><span class="alert-icon">!</span><div><strong>Dashboard data could not be loaded.</strong><span>Check your connection, then try again.</span></div><button class="secondary-button" data-action="retry-manager">Try again</button></div>
+            <div id="manager-empty-state" class="manager-state empty-state hidden"><strong>No appointments recorded for this week.</strong><span>Choose another week to view clinic activity.</span></div>
+            <div id="manager-data">
+              <div class="manager-stats" id="manager-metrics">
+                <div class="metric-card"><span>Appointments</span><strong id="manager-appointments">212</strong></div>
+                <div class="metric-card"><span>Average wait</span><strong id="manager-wait">16.2 <small>min</small></strong></div>
+                <div class="metric-card"><span>Utilisation</span><strong id="manager-utilisation">74%</strong></div>
+                <div class="metric-card"><span>No-show rate</span><strong id="manager-noshow">11.2%</strong></div>
+              </div>
+              <div class="manager-charts">
+                <article class="manager-card" id="wait-card">
+                  <div class="manager-card-heading"><div><h2>Average wait by day</h2><p>Dashed line = 15 min target</p></div><span class="chart-unit">MINUTES</span></div>
+                  <div class="wait-chart" role="group" aria-label="Select a day to inspect average wait time">
+                    <div class="wait-target"><span>15 min target</span></div>
+                    <button class="wait-bar" data-manager-day="Mon" aria-label="Monday, average wait 14 minutes"><i style="height:56%"></i><b>14</b><span>Mon</span></button>
+                    <button class="wait-bar" data-manager-day="Tue" aria-label="Tuesday, average wait 18 minutes"><i style="height:72%"></i><b>18</b><span>Tue</span></button>
+                    <button class="wait-bar" data-manager-day="Wed" aria-label="Wednesday, average wait 12 minutes"><i style="height:48%"></i><b>12</b><span>Wed</span></button>
+                    <button class="wait-bar" data-manager-day="Thu" aria-label="Thursday, average wait 21 minutes"><i style="height:84%"></i><b>21</b><span>Thu</span></button>
+                    <button class="wait-bar" data-manager-day="Fri" aria-label="Friday, average wait 16 minutes"><i style="height:64%"></i><b>16</b><span>Fri</span></button>
+                  </div>
+                </article>
+                <article class="manager-card" id="utilisation-card">
+                  <div class="manager-card-heading"><div><h2>Utilisation</h2><p>Appointments vs. capacity</p></div></div>
+                  <div class="utilisation-list">
+                    <div class="utilisation-row"><span>Okello</span><div class="utilisation-track"><i style="width:86%"></i></div><strong>86%</strong></div>
+                    <div class="utilisation-row"><span>Namuli</span><div class="utilisation-track"><i style="width:72%"></i></div><strong>72%</strong></div>
+                    <div class="utilisation-row"><span>Acham</span><div class="utilisation-track"><i style="width:64%"></i></div><strong>64%</strong></div>
+                  </div>
+                  <div class="chart-footnote">Across 3 care providers</div>
+                </article>
+                <article class="manager-card">
+                  <div class="manager-card-heading"><div><h2>No-show rate</h2><p>By day of the week</p></div></div>
+                  <div class="noshow-chart" role="group" aria-label="Select a day to inspect no-show rate">
+                    <svg viewBox="0 0 240 110" preserveAspectRatio="none" aria-hidden="true"><polyline points="12,67 66,42 120,75 174,24 228,56"></polyline></svg>
+                    <button class="noshow-point" style="left:5%;top:58%" data-manager-day="Mon" aria-label="Monday no-show rate"></button>
+                    <button class="noshow-point" style="left:28%;top:35%" data-manager-day="Tue" aria-label="Tuesday no-show rate"></button>
+                    <button class="noshow-point" style="left:51%;top:66%" data-manager-day="Wed" aria-label="Wednesday no-show rate"></button>
+                    <button class="noshow-point" style="left:74%;top:19%" data-manager-day="Thu" aria-label="Thursday no-show rate"></button>
+                    <button class="noshow-point" style="left:97%;top:48%" data-manager-day="Fri" aria-label="Friday no-show rate"></button>
+                  </div>
+                  <div class="noshow-labels"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span></div>
+                </article>
+              </div>
+              <section id="manager-day-details" class="manager-day-details">
+                <div><div class="details-kicker">DETAILS</div><h2 id="manager-detail-title">Details</h2><p id="manager-detail-copy" class="hidden"></p></div>
+                <button class="secondary-button hidden" id="manager-back-overview" data-action="manager-back">Back to overview</button>
+                <span id="manager-detail-empty" class="muted hidden">Select a bar or point to see that day’s numbers.</span>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="booking-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal booking-modal">
+      <div class="modal-head"><h2 id="modal-title">Book an appointment</h2><button class="close-button" data-action="close-modal" aria-label="Close">×</button></div>
+      <div class="modal-body" id="booking-body"></div>
+      <div class="modal-footer"><button class="secondary-button hidden" id="booking-back" data-action="booking-back">← Back</button><button class="primary-button" id="booking-next" data-action="booking-next">Continue →</button></div>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      if (document.querySelector(".workspace-sidebar")) return;
+      var currentRole = "student";
+      var studentTab = "home";
+      var staffFilter = "all";
+      var bookingStep = 1;
+      var booking = { type: "", date: "", time: "" };
+      var toastTimer;
+      var today = new Date();
+      var defaultVisitDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 3);
+      var appointments = [
+        { id: 1, initials: "AM", name: "Ava Morgan", time: "10:30 AM", visit: "Wellness check-in", provider: "Jordan Lee", status: "Checked in" },
+        { id: 2, initials: "SR", name: "Sam Rivera", time: "11:00 AM", visit: "Primary care", provider: "Dr. Patel", status: "Waiting" },
+        { id: 3, initials: "TB", name: "Taylor Brooks", time: "11:30 AM", visit: "Nutrition consult", provider: "Casey Chen", status: "In progress" },
+        { id: 4, initials: "JM", name: "Jamie Miller", time: "12:00 PM", visit: "Immunization", provider: "Nurse Kim", status: "Waiting" },
+        { id: 5, initials: "DK", name: "Devon King", time: "1:15 PM", visit: "Counseling follow-up", provider: "Jordan Lee", status: "Completed" },
+        { id: 6, initials: "RP", name: "Riley Park", time: "2:00 PM", visit: "Primary care", provider: "Dr. Patel", status: "Waiting" }
+      ];
+
+      function showToast(message) {
+        var toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2600);
+      }
+
+      function dateInputValue(date) {
+        return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+      }
+
+      function formatDate(date, options) {
+        return date.toLocaleDateString("en-US", options);
+      }
+
+      function switchRole(role) {
+        currentRole = role;
+        document.querySelectorAll(".role-switch button").forEach(function (button) {
+          button.classList.toggle("active", button.dataset.role === role);
+        });
+        ["student", "staff", "manager"].forEach(function (name) {
+          document.getElementById(name + "-view").classList.toggle("hidden", name !== role);
+        });
+        document.getElementById("top-avatar").textContent = role === "student" ? "AM" : role === "staff" ? "JL" : "PC";
+        document.getElementById("top-name").textContent = role === "student" ? "Ava Morgan" : role === "staff" ? "Jordan Lee" : "Priya Carter";
+      }
+
+      function setStudentTab(tab) {
+        studentTab = tab;
+        document.querySelectorAll(".student-tab-panel").forEach(function (panel) {
+          panel.classList.toggle("active", panel.dataset.studentTab === tab);
+        });
+        document.querySelectorAll(".phone-nav button").forEach(function (button) {
+          button.classList.toggle("active", button.dataset.studentNav === tab);
+        });
+      }
+
+      function statusClass(status) {
+        return status.toLowerCase().replace(/\s+/g, "-");
+      }
+
+      function renderAppointments() {
+        var query = document.getElementById("staff-search").value.trim().toLowerCase();
+        var visible = appointments.filter(function (item) {
+          var filterMatch = staffFilter === "all" ||
+            (staffFilter === "waiting" && item.status === "Waiting") ||
+            (staffFilter === "completed" && item.status === "Completed");
+          var textMatch = (item.name + " " + item.visit + " " + item.provider).toLowerCase().indexOf(query) !== -1;
+          return filterMatch && textMatch;
+        });
+        var rows = document.getElementById("appointment-rows");
+        if (!visible.length) {
+          rows.innerHTML = '<tr><td class="empty-row" colspan="6">No appointments match this search.</td></tr>';
+          return;
+        }
+        rows.innerHTML = visible.map(function (item) {
+          var action = item.status === "Completed" ? "Done" : item.status === "In progress" ? "Complete" : "Start visit";
+          return '<tr><td><div class="patient-cell"><span class="mini-avatar">' + item.initials + '</span>' + item.name + '</div></td>' +
+            '<td>' + item.time + '</td><td>' + item.visit + '</td><td>' + item.provider + '</td>' +
+            '<td><span class="status ' + statusClass(item.status) + '">' + item.status + '</span></td>' +
+            '<td><button class="row-action" data-appointment-action="' + item.id + '"' + (item.status === "Completed" ? " disabled" : "") + '>' + action + '</button></td></tr>';
+        }).join("");
+        document.getElementById("staff-stat-checked").textContent = String(appointments.filter(function (item) { return item.status === "Checked in" || item.status === "Completed"; }).length + 6).padStart(2, "0");
+        document.getElementById("staff-stat-waiting").textContent = String(appointments.filter(function (item) { return item.status === "Waiting"; }).length).padStart(2, "0");
+      }
+
+      function renderBooking() {
+        var body = document.getElementById("booking-body");
+        var progress = '<div class="progress"><span class="' + (bookingStep >= 1 ? "active" : "") + '"></span><span class="' + (bookingStep >= 2 ? "active" : "") + '"></span><span class="' + (bookingStep >= 3 ? "active" : "") + '"></span></div>';
+        if (bookingStep === 1) {
+          body.innerHTML = progress + '<div class="eyebrow">Step 1 of 3</div><label class="form-label">What kind of care do you need?</label><div class="choice-grid">' +
+            ['Primary care', 'Wellness check-in', 'Counseling', 'Immunization'].map(function (type) {
+              return '<button class="choice ' + (booking.type === type ? "active" : "") + '" data-booking-type="' + type + '">' + type + '</button>';
+            }).join("") + '</div><label class="form-label" for="booking-note">Anything you’d like us to know? <span class="muted">(optional)</span></label><input id="booking-note" class="form-control" placeholder="A short note for your care team">';
+          document.getElementById("booking-back").classList.add("hidden");
+          document.getElementById("booking-next").textContent = "Choose a time →";
+        } else if (bookingStep === 2) {
+          body.innerHTML = progress + '<div class="eyebrow">Step 2 of 3</div><label class="form-label" for="booking-date">Choose a date</label><input class="form-control" type="date" id="booking-date" min="' + dateInputValue(today) + '" value="' + (booking.date || dateInputValue(defaultVisitDate)) + '">' +
+            '<label class="form-label">Available times · ' + (booking.type || "Appointment") + '</label><div class="time-grid">' +
+            ["9:00 AM", "10:30 AM", "11:45 AM", "1:15 PM", "2:30 PM", "3:45 PM"].map(function (time) {
+              return '<button class="choice time-choice ' + (booking.time === time ? "active" : "") + '" data-booking-time="' + time + '">' + time + '</button>';
+            }).join("") + '</div>';
+          document.getElementById("booking-back").classList.remove("hidden");
+          document.getElementById("booking-next").textContent = "Review appointment →";
+        } else {
+          body.innerHTML = progress + '<div class="eyebrow">Step 3 of 3</div><h3 style="margin:10px 0 7px">Review your appointment</h3><p class="subtitle" style="font-size:11px;margin-bottom:16px">You can make changes later by visiting My appointments.</p><div class="appointment-mini"><div class="date-tile"><strong>' + new Date(booking.date + "T12:00:00").getDate() + '</strong><span>' + new Date(booking.date + "T12:00:00").toLocaleString("en", { month: "short" }) + '</span></div><div><strong>' + booking.type + '</strong><span>' + booking.time + ' · Student Health Center</span></div></div><div class="insight"><strong>What happens next?</strong><p>You’ll get a confirmation and a reminder before your visit. Please bring your student ID.</p></div>';
+          document.getElementById("booking-back").classList.remove("hidden");
+          document.getElementById("booking-next").textContent = "Confirm booking";
+        }
+      }
+
+      function openBooking() {
+        bookingStep = 1;
+        booking = { type: "", date: "", time: "" };
+        document.getElementById("booking-modal").classList.remove("hidden");
+        renderBooking();
+      }
+
+      function closeBooking() {
+        document.getElementById("booking-modal").classList.add("hidden");
+      }
+
+      document.querySelectorAll(".role-switch button").forEach(function (button) {
+        button.addEventListener("click", function () { switchRole(button.dataset.role); });
+      });
+
+      document.addEventListener("click", function (event) {
+        var target = event.target.closest("button");
+        if (!target) return;
+        if (target.dataset.studentNav) setStudentTab(target.dataset.studentNav);
+        if (target.dataset.action === "book" || target.dataset.action === "add-appointment") openBooking();
+        if (target.dataset.action === "close-modal") closeBooking();
+        if (target.dataset.action === "booking-back") { bookingStep = Math.max(1, bookingStep - 1); renderBooking(); }
+        if (target.dataset.bookingType) {
+          booking.type = target.dataset.bookingType;
+          renderBooking();
+        }
+        if (target.dataset.bookingTime) {
+          booking.time = target.dataset.bookingTime;
+          renderBooking();
+        }
+        if (target.dataset.action === "booking-next") {
+          if (bookingStep === 1 && !booking.type) { showToast("Choose a care type to continue."); return; }
+          if (bookingStep === 2) {
+            var dateInput = document.getElementById("booking-date");
+            booking.date = dateInput.value;
+            if (!booking.date || !booking.time) { showToast("Choose a date and available time."); return; }
+          }
+          if (bookingStep < 3) { bookingStep += 1; renderBooking(); }
+          else {
+            var date = new Date(booking.date + "T12:00:00");
+            var day = date.toLocaleString("en", { weekday: "short" });
+            var month = date.toLocaleString("en", { month: "short" });
+            var dayNumber = date.getDate();
+            document.getElementById("appointment-list").innerHTML = '<div class="appointment-mini"><div class="date-tile"><strong>' + dayNumber + '</strong><span>' + month + '</span></div><div><strong>' + booking.type + '</strong><span>' + booking.time + ' · Student Health Center</span></div></div>';
+            document.getElementById("next-appointment").innerHTML = '<div class="date-tile"><strong>' + dayNumber + '</strong><span>' + month + '</span></div><div><strong>' + booking.type + '</strong><span>' + booking.time + ' · Student Health Center</span></div>';
+            closeBooking();
+            setStudentTab("appointments");
+            showToast("Booked for " + day + ", " + month + " " + dayNumber + " at " + booking.time + ".");
+          }
+        }
+        if (target.dataset.staffFilter) {
+          staffFilter = target.dataset.staffFilter;
+          document.querySelectorAll("[data-staff-filter]").forEach(function (button) { button.classList.toggle("active", button === target); });
+          renderAppointments();
+        }
+        if (target.dataset.appointmentAction) {
+          var appointment = appointments.find(function (item) { return item.id === Number(target.dataset.appointmentAction); });
+          if (appointment) {
+            appointment.status = appointment.status === "Waiting" || appointment.status === "Checked in" ? "In progress" : "Completed";
+            renderAppointments();
+            showToast(appointment.name + (appointment.status === "Completed" ? "’s visit completed." : "’s visit started."));
+          }
+        }
+        if (target.dataset.action === "notifications") showToast("You’re all caught up on notifications.");
+        if (target.dataset.action === "messages") showToast("Your care team is here to help. Secure messaging is ready.");
+        if (target.dataset.action === "appointment-details") showToast("Appointment details are up to date.");
+        if (target.dataset.action === "view-schedule") showToast("Showing the full clinic schedule for today.");
+        if (target.dataset.action === "manage-team") showToast("Team management preview opened.");
+        if (target.dataset.action === "export") showToast("Your performance report is ready to export.");
+        if (target.dataset.action === "edit-profile") showToast("Profile details are up to date.");
+      });
+
+      document.getElementById("staff-search").addEventListener("input", renderAppointments);
+      document.getElementById("manager-period").addEventListener("change", function (event) {
+        var values = {
+          week: ["1,284", "1,506", "14"],
+          month: ["4,862", "5,731", "16"],
+          term: ["18,420", "21,094", "17"]
+        }[event.target.value];
+        document.getElementById("manager-served").textContent = values[0];
+        document.getElementById("manager-visits").textContent = values[1];
+        document.getElementById("manager-wait").innerHTML = values[2] + ' <span style="font-size:13px;font-weight:600">min</span>';
+      });
+      var upcomingDay = formatDate(defaultVisitDate, { day: "numeric" });
+      var upcomingMonth = formatDate(defaultVisitDate, { month: "short" });
+      document.getElementById("student-greeting").textContent = formatDate(today, { weekday: "long", month: "long", day: "numeric" }).toUpperCase();
+      document.getElementById("staff-date-label").textContent = formatDate(today, { weekday: "long", month: "long", day: "numeric" }) + " · 9:00 AM – 5:00 PM";
+      document.getElementById("next-date-day").textContent = upcomingDay;
+      document.getElementById("next-date-month").textContent = upcomingMonth;
+      document.getElementById("list-date-day").textContent = upcomingDay;
+      document.getElementById("list-date-month").textContent = upcomingMonth;
+      document.getElementById("booking-modal").addEventListener("click", function (event) {
+        if (event.target.id === "booking-modal") closeBooking();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeBooking();
+      });
+      renderAppointments();
+    }());
+  </script>
+  <script>
+    (function () {
+      var staffFilter = "all";
+      var selectedStaffId = null;
+      var staffShowFreeTimes = false;
+      var bookingStep = 1;
+      var booking = { reason: "General consultation", date: "", time: "09:30" };
+      var bookingSlotTaken = false;
+      var bookingOffline = false;
+      var bookingReference = "UC-4822";
+      var managerStatus = "ready";
+      var managerDayData = {
+        Mon: { appointments: 42, wait: 14, over: 0, noShows: 4 },
+        Tue: { appointments: 44, wait: 18, over: 3, noShows: 6 },
+        Wed: { appointments: 39, wait: 12, over: 0, noShows: 3 },
+        Thu: { appointments: 47, wait: 21, over: 6, noShows: 7 },
+        Fri: { appointments: 40, wait: 16, over: 1, noShows: 5 }
+      };
+      var toastTimer;
+      var today = new Date();
+      var defaultVisitDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 3);
+      var staffAppointments = [
+        { id: "s1042", time: "08:30", student: "S-1042", reason: "General consultation", provider: "Dr Namuli", status: "Completed" },
+        { id: "s1017", time: "09:00", student: "S-1017", reason: "Follow-up visit", provider: "Dr Okello", status: "In consultation" },
+        { id: "s1093", time: "09:30", student: "S-1093", reason: "Nurse check", provider: "Nurse Acham", status: "Checked in" },
+        { id: "s1060", time: "10:00", student: "S-1060", reason: "General consultation", provider: "Dr Namuli", status: "Booked" },
+        { id: "s1107", time: "10:30", student: "S-1107", reason: "General consultation", provider: "Dr Okello", status: "Booked", conflict: true },
+        { id: "s1131", time: "10:30", student: "S-1131", reason: "Follow-up visit", provider: "Dr Okello", status: "Booked", conflict: true },
+        { id: "s1088", time: "11:00", student: "S-1088", reason: "Nurse check", provider: "Nurse Acham", status: "Booked" },
+        { id: "s1124", time: "11:30", student: "S-1124", reason: "Follow-up visit", provider: "Dr Namuli", status: "Late" }
+      ];
+
+      function showToast(message) {
+        var toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2600);
+      }
+
+      function formatDate(date, options) {
+        return date.toLocaleDateString("en-US", options);
+      }
+
+      function dateInputValue(date) {
+        return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+      }
+
+      function shortDateLabel(date) {
+        return formatDate(date, { weekday: "short" }) + " " + date.getDate() + " " + formatDate(date, { month: "short" });
+      }
+
+      function availableWeekDays() {
+        var date = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        var days = [];
+        while (days.length < 5) {
+          if (date.getDay() !== 0 && date.getDay() !== 6) {
+            days.push(new Date(date.getFullYear(), date.getMonth(), date.getDate()));
+          }
+          date.setDate(date.getDate() + 1);
+        }
+        return days;
+      }
+
+      function switchRole(role) {
+        document.querySelectorAll(".role-switch button").forEach(function (button) {
+          button.classList.toggle("active", button.dataset.role === role);
+        });
+        ["student", "staff", "manager"].forEach(function (name) {
+          document.getElementById(name + "-view").classList.toggle("hidden", name !== role);
+        });
+        document.getElementById("top-avatar").textContent = role === "student" ? "AM" : role === "staff" ? "JL" : "PC";
+        document.getElementById("top-name").textContent = role === "student" ? "Ava Morgan" : role === "staff" ? "Jordan Lee" : "Priya Carter";
+      }
+
+      function setStudentTab(tab) {
+        document.querySelectorAll(".student-tab-panel").forEach(function (panel) {
+          panel.classList.toggle("active", panel.dataset.studentTab === tab);
+        });
+        document.querySelectorAll(".phone-nav button").forEach(function (button) {
+          button.classList.toggle("active", button.dataset.studentNav === tab);
+        });
+      }
+
+      function renderBooking() {
+        var body = document.getElementById("booking-body");
+        var backButton = document.getElementById("booking-back");
+        var nextButton = document.getElementById("booking-next");
+        var title = document.getElementById("modal-title");
+        var progress = '<div class="booking-progress"><span class="' + (bookingStep >= 1 && bookingStep < 4 ? "active" : "") + '"></span><span class="' + (bookingStep >= 2 && bookingStep < 4 ? "active" : "") + '"></span><span class="' + (bookingStep >= 3 && bookingStep < 4 ? "active" : "") + '"></span></div>';
+        backButton.classList.toggle("hidden", bookingStep === 1 || bookingStep === 4);
+        nextButton.classList.toggle("hidden", bookingStep === 4);
+        nextButton.disabled = bookingStep === 2 && !booking.time;
+
+        if (bookingStep === 1) {
+          title.textContent = "Book an appointment";
+          body.innerHTML = progress +
+            '<div class="booking-step-label">Step 1 of 3</div><h3 class="booking-step-title">What is the visit for?</h3>' +
+            '<div class="reason-list">' +
+            [
+              ["General consultation", "Not sure? Choose this."],
+              ["Follow-up visit", "Asked to come back."],
+              ["Nurse check", "BP, dressing, vitals."],
+              ["Other", "Tell reception."]
+            ].map(function (choice) {
+              return '<button class="reason-option ' + (booking.reason === choice[0] ? "active" : "") + '" data-booking-reason="' + choice[0] + '"><span><strong>' + choice[0] + '</strong><small>' + choice[1] + '</small></span><i class="reason-radio"></i></button>';
+            }).join("") + '</div>';
+          nextButton.textContent = "Continue";
+        } else if (bookingStep === 2) {
+          title.textContent = "Choose a day and time";
+          var days = availableWeekDays();
+          if (!days.some(function (date) { return dateInputValue(date) === booking.date; })) {
+            booking.date = dateInputValue(days[0]);
+          }
+          var times = [
+            { time: "08:30", full: true }, { time: "09:00", full: true }, { time: "09:30", full: false },
+            { time: "10:00", full: false }, { time: "10:30", full: true }, { time: "11:00", full: false },
+            { time: "14:00", full: false }, { time: "14:30", full: false }, { time: "15:00", full: true }, { time: "15:30", full: false }
+          ];
+          body.innerHTML = progress +
+            '<div class="booking-step-label">Step 2 of 3</div><h3 class="booking-step-title">Choose a day and time</h3>' +
+            '<div class="next-available">Next available: ' + shortDateLabel(days[0]) + ', 09:30</div>' +
+            '<div class="booking-days">' + days.map(function (date) {
+              var dateValue = dateInputValue(date);
+              return '<button class="booking-day ' + (booking.date === dateValue ? "active" : "") + '" data-booking-day="' + dateValue + '">' +
+                formatDate(date, { weekday: "short" }) + '<strong>' + date.getDate() + '</strong></button>';
+            }).join("") + '</div>' +
+            '<div class="slot-group-title">Morning</div><div class="booking-slots">' +
+            times.slice(0, 6).map(function (slot) {
+              var full = slot.full || (bookingSlotTaken && slot.time === "09:30");
+              return '<button class="booking-slot ' + (full ? "full" : "") + ' ' + (booking.time === slot.time && !full ? "active" : "") + '" data-booking-time="' + slot.time + '"' + (full ? " disabled" : "") + '>' +
+                slot.time + (full ? '<small>Full</small>' : "") + '</button>';
+            }).join("") + '</div>' +
+            '<div class="slot-group-title">Afternoon</div><div class="booking-slots">' +
+            times.slice(6).map(function (slot) {
+              return '<button class="booking-slot ' + (slot.full ? "full" : "") + ' ' + (booking.time === slot.time && !slot.full ? "active" : "") + '" data-booking-time="' + slot.time + '"' + (slot.full ? " disabled" : "") + '>' +
+                slot.time + (slot.full ? '<small>Full</small>' : "") + '</button>';
+            }).join("") + '</div>' +
+            (bookingSlotTaken ? '<div class="booking-alert" role="alert"><span class="alert-icon">!</span><span>That time was just taken. Pick another time. Your reason, ' + booking.reason + ', is saved.</span></div>' : "") +
+            '<div class="selected-slot-note">' + (booking.time ? 'Selected: ' + shortDateLabel(new Date(booking.date + "T12:00:00")) + ' · ' + booking.time : 'Choose an available time to continue.') + '</div>' +
+            '<button class="booking-demo-link" data-action="booking-preview-slot">Preview “slot just taken” error</button>';
+          nextButton.textContent = "Continue";
+        } else if (bookingStep === 3) {
+          title.textContent = bookingOffline ? "Connection issue" : "Review and confirm";
+          body.innerHTML = progress + '<div class="booking-step-label">Step 3 of 3</div>' +
+            (bookingOffline ? '<div class="booking-alert" role="alert"><span class="alert-icon">!</span><span>No connection. Your choices are saved. Check your signal, then try again.</span></div>' : "") +
+            '<h3 class="booking-step-title">Review and confirm</h3>' +
+            '<div class="booking-summary"><div class="booking-summary-row"><span><small>Reason</small><strong>' + booking.reason + '</strong></span><button data-action="booking-change-reason">Change</button></div>' +
+            '<div class="booking-summary-row"><span><small>Time</small><strong>' + shortDateLabel(new Date(booking.date + "T12:00:00")) + ' · ' + booking.time + '</strong></span><button data-action="booking-change-time">Change</button></div></div>' +
+            (!bookingOffline ? '<button class="booking-demo-link" data-action="booking-preview-offline">Preview “no connection” error</button>' : "");
+          nextButton.textContent = bookingOffline ? "Try again" : "Confirm booking";
+        } else {
+          title.textContent = "Appointment confirmed";
+          body.innerHTML = '<div class="booking-confirmation"><div class="confirmation-check">✓</div><h3>Appointment confirmed</h3>' +
+            '<div class="confirmation-ticket"><strong>' + shortDateLabel(new Date(booking.date + "T12:00:00")) + ' · ' + booking.time + '</strong>' +
+            '<span>' + booking.reason + '</span><span>Reference ' + bookingReference + '</span></div>' +
+            '<p class="reminder-note">A reminder will be sent the day before.</p></div>';
+          nextButton.textContent = "Done";
+        }
+        if (bookingStep === 4) {
+          backButton.classList.add("hidden");
+          nextButton.classList.remove("hidden");
+        }
+        nextButton.disabled = bookingStep === 2 && !booking.time;
+      }
+
+      function openBooking() {
+        bookingStep = 1;
+        booking = { reason: "General consultation", date: dateInputValue(availableWeekDays()[0]), time: "09:30" };
+        bookingSlotTaken = false;
+        bookingOffline = false;
+        document.getElementById("booking-modal").classList.remove("hidden");
+        renderBooking();
+      }
+
+      function closeBooking() {
+        document.getElementById("booking-modal").classList.add("hidden");
+      }
+
+      function staffStatus(item) {
+        return item.conflict && staffFilter === "conflicts" && item.status === "Booked" ? "Conflict" : item.status;
+      }
+
+      function renderStaffDetails() {
+        var panel = document.getElementById("staff-details");
+        var item = staffAppointments.find(function (appointment) { return appointment.id === selectedStaffId; });
+        if (!item) {
+          panel.innerHTML = '<div class="details-empty"><span class="details-empty-icon">↖</span><strong>Details</strong><p>Select an appointment to see its details and actions.</p></div>';
+          return;
+        }
+        var status = staffStatus(item);
+        var actions = "";
+        if (item.conflict && item.status === "Booked") {
+          actions = '<div class="detail-actions"><button data-staff-action="move">Move to another time</button></div>' +
+            '<div class="free-times"><strong>Free times:</strong><div class="free-time-buttons">' +
+            ["11:30", "12:00", "14:00"].map(function (time) { return '<button data-move-time="' + time + '">' + time + '</button>'; }).join("") +
+            '</div></div><p class="booking-hint">The other student will keep the original slot.</p>';
+        } else if (item.status === "Booked" || item.status === "Late") {
+          actions = '<div class="detail-actions"><button class="primary-action" data-staff-action="check-in">Check in</button>' +
+            '<button data-staff-action="late">Mark as late</button><button data-staff-action="move">Move to another time</button></div>' +
+            '<div class="free-times ' + (staffShowFreeTimes ? "" : "hidden") + '" id="standard-free-times"><strong>Free times:</strong><div class="free-time-buttons">' +
+            ["11:30", "12:00", "14:00"].map(function (time) { return '<button data-move-time="' + time + '">' + time + '</button>'; }).join("") + '</div></div>';
+        } else if (item.status === "Checked in") {
+          actions = '<div class="detail-actions"><button class="primary-action" data-staff-action="consult">Start consultation</button><button data-staff-action="move">Move to another time</button></div>' +
+            '<div class="free-times ' + (staffShowFreeTimes ? "" : "hidden") + '" id="standard-free-times"><strong>Free times:</strong><div class="free-time-buttons">' +
+            ["11:30", "12:00", "14:00"].map(function (time) { return '<button data-move-time="' + time + '">' + time + '</button>'; }).join("") + '</div></div>';
+        } else if (item.status === "In consultation") {
+          actions = '<div class="detail-actions"><button class="primary-action" data-staff-action="complete">Complete consultation</button></div>';
+        } else {
+          actions = '<div class="staff-confirmation">' + (item.status === "Completed" ? "Visit completed." : "Student is checked in.") + '</div>';
+        }
+        panel.innerHTML = '<h2 class="appointment-detail-title">' + item.student + ' · ' + item.time + '</h2>' +
+          '<div class="detail-reason">' + item.reason + '<span>' + item.provider + '</span></div>' +
+          '<div class="detail-status">Status: <strong>' + status + '</strong></div>' + actions;
+      }
+
+      function renderStaffAppointments() {
+        var query = document.getElementById("staff-search").value.trim().toLowerCase();
+        var visible = staffAppointments.filter(function (item) {
+          var status = staffStatus(item);
+          var matchesFilter = staffFilter === "all" ||
+            (staffFilter === "waiting" && item.status === "Booked" && !item.conflict) ||
+            (staffFilter === "late" && item.status === "Late") ||
+            (staffFilter === "conflicts" && item.conflict && item.status === "Booked");
+          var matchesSearch = (item.time + " " + item.student + " " + item.reason + " " + status).toLowerCase().indexOf(query) !== -1;
+          return matchesFilter && matchesSearch;
+        });
+        visible.sort(function (a, b) { return a.time.localeCompare(b.time); });
+        var rows = document.getElementById("appointment-rows");
+        document.getElementById("staff-conflict-banner").classList.toggle("hidden", staffFilter !== "conflicts");
+        if (!visible.length) {
+          rows.innerHTML = '<tr><td colspan="4" class="staff-empty-row">No appointments match this filter.</td></tr>';
+        } else {
+          rows.innerHTML = visible.map(function (item) {
+            var status = staffStatus(item);
+            var icon = status === "Completed" || status === "Checked in" ? "✓" : status === "In consultation" ? "●" : status === "Late" ? "◷" : status === "Conflict" ? "⚠" : "○";
+            return '<tr data-staff-row="' + item.id + '" class="' + (item.id === selectedStaffId ? "selected " : "") + (status === "Conflict" ? "conflict-row" : "") + '">' +
+              '<td>' + item.time + '</td><td><strong>' + item.student + '</strong></td><td>' + item.reason + '</td>' +
+              '<td><span class="status-label" data-status="' + status + '"><i class="state-dot"></i>' + icon + ' ' + status + '</span></td></tr>';
+          }).join("");
+        }
+        renderStaffDetails();
+      }
+
+      function updateManagerDay(day) {
+        var data = managerDayData[day];
+        document.querySelectorAll("[data-manager-day]").forEach(function (button) {
+          button.classList.toggle("selected", button.dataset.managerDay === day);
+        });
+        document.getElementById("manager-detail-title").textContent = day + " in detail";
+        document.getElementById("manager-detail-copy").textContent = data.appointments + " appointments · wait " + data.wait + " min" +
+          (data.over ? " (" + data.over + " over target)" : " (within target)") + " · " + data.noShows + " no-shows";
+        document.getElementById("manager-detail-copy").classList.remove("hidden");
+        document.getElementById("manager-detail-empty").classList.add("hidden");
+        document.getElementById("manager-back-overview").classList.remove("hidden");
+      }
+
+      function resetManagerDetail() {
+        document.querySelectorAll("[data-manager-day]").forEach(function (button) { button.classList.remove("selected"); });
+        document.getElementById("manager-detail-title").textContent = "Details";
+        document.getElementById("manager-detail-copy").classList.add("hidden");
+        document.getElementById("manager-detail-empty").classList.remove("hidden");
+        document.getElementById("manager-back-overview").classList.add("hidden");
+      }
+
+      function renderManagerState() {
+        var data = document.getElementById("manager-data");
+        var error = document.getElementById("manager-error-state");
+        var empty = document.getElementById("manager-empty-state");
+        var charts = document.querySelector(".manager-charts");
+        var details = document.getElementById("manager-day-details");
+        var health = document.querySelector('[data-action="simulate-data-error"]');
+        data.classList.remove("hidden", "manager-data-error");
+        error.classList.add("hidden");
+        empty.classList.add("hidden");
+        charts.classList.remove("hidden");
+        details.classList.remove("hidden");
+        health.classList.remove("error");
+        health.innerHTML = managerStatus === "empty" ? "<i></i> No data this week" : "<i></i> Data connected";
+        document.getElementById("manager-appointments").textContent = "212";
+        document.getElementById("manager-wait").innerHTML = '16.2 <small>min</small>';
+        document.getElementById("manager-utilisation").textContent = "74%";
+        document.getElementById("manager-noshow").textContent = "11.2%";
+        if (managerStatus === "error") {
+          health.classList.add("error");
+          health.innerHTML = "<i></i> Data error";
+          error.classList.remove("hidden");
+          data.classList.add("manager-data-error");
+          document.getElementById("manager-appointments").textContent = "—";
+          document.getElementById("manager-wait").textContent = "—";
+          document.getElementById("manager-utilisation").textContent = "—";
+          document.getElementById("manager-noshow").textContent = "—";
+        } else if (managerStatus === "empty") {
+          empty.classList.remove("hidden");
+          charts.classList.add("hidden");
+          details.classList.add("hidden");
+          document.getElementById("manager-appointments").textContent = "—";
+          document.getElementById("manager-wait").textContent = "—";
+          document.getElementById("manager-utilisation").textContent = "—";
+          document.getElementById("manager-noshow").textContent = "—";
+        }
+      }
+
+      function confirmStudentBooking() {
+        var visitDate = new Date(booking.date + "T12:00:00");
+        var month = formatDate(visitDate, { month: "short" });
+        var dayNumber = visitDate.getDate();
+        document.getElementById("appointment-list").innerHTML = '<div class="appointment-mini"><div class="date-tile"><strong>' + dayNumber + '</strong><span>' + month + '</span></div><div><strong>' + booking.reason + '</strong><span>' + booking.time + ' · Student Health Center</span></div></div>';
+        document.getElementById("next-appointment").innerHTML = '<div class="date-tile"><strong>' + dayNumber + '</strong><span>' + month + '</span></div><div><strong>' + booking.reason + '</strong><span>' + booking.time + ' · Student Health Center</span></div>';
+        bookingStep = 4;
+        bookingOffline = false;
+        renderBooking();
+      }
+
+      document.querySelectorAll(".role-switch button").forEach(function (button) {
+        button.addEventListener("click", function () { switchRole(button.dataset.role); });
+      });
+
+      document.addEventListener("click", function (event) {
+        var row = event.target.closest("[data-staff-row]");
+        if (row) {
+          selectedStaffId = row.dataset.staffRow;
+          staffShowFreeTimes = false;
+          renderStaffAppointments();
+        }
+        var target = event.target.closest("button");
+        if (!target) return;
+        if (target.dataset.studentNav) setStudentTab(target.dataset.studentNav);
+        if (target.dataset.action === "book") openBooking();
+        if (target.dataset.action === "staff-add-appointment") showToast("New appointment form opened.");
+        if (target.dataset.action === "close-modal") closeBooking();
+        if (target.dataset.action === "booking-back") {
+          bookingOffline = false;
+          bookingStep = Math.max(1, bookingStep - 1);
+          renderBooking();
+        }
+        if (target.dataset.bookingReason) {
+          booking.reason = target.dataset.bookingReason;
+          renderBooking();
+        }
+        if (target.dataset.bookingDay) {
+          booking.date = target.dataset.bookingDay;
+          renderBooking();
+        }
+        if (target.dataset.bookingTime) {
+          booking.time = target.dataset.bookingTime;
+          bookingSlotTaken = false;
+          renderBooking();
+        }
+        if (target.dataset.action === "booking-preview-slot") {
+          booking.time = "";
+          bookingSlotTaken = true;
+          renderBooking();
+        }
+        if (target.dataset.action === "booking-preview-offline") {
+          bookingOffline = true;
+          renderBooking();
+        }
+        if (target.dataset.action === "booking-change-reason") {
+          bookingStep = 1;
+          bookingOffline = false;
+          renderBooking();
+        }
+        if (target.dataset.action === "booking-change-time") {
+          bookingStep = 2;
+          bookingOffline = false;
+          renderBooking();
+        }
+        if (target.dataset.action === "booking-next") {
+          if (bookingStep === 1) bookingStep = 2;
+          else if (bookingStep === 2) {
+            if (!booking.time) { showToast("Choose an available appointment time."); return; }
+            bookingStep = 3;
+          } else if (bookingStep === 3 && bookingOffline) {
+            bookingOffline = false;
+          } else if (bookingStep === 3) {
+            confirmStudentBooking();
+            return;
+          } else if (bookingStep === 4) {
+            closeBooking();
+            setStudentTab("appointments");
+            showToast("Appointment confirmed · " + bookingReference);
+            return;
+          }
+          renderBooking();
+        }
+        if (target.dataset.staffFilter) {
+          staffFilter = target.dataset.staffFilter;
+          document.querySelectorAll("[data-staff-filter]").forEach(function (button) {
+            button.classList.toggle("active", button === target);
+          });
+          if (staffFilter === "conflicts") selectedStaffId = "s1107";
+          renderStaffAppointments();
+        }
+        if (target.dataset.action === "review-conflict") {
+          staffFilter = "conflicts";
+          selectedStaffId = "s1107";
+          document.querySelectorAll("[data-staff-filter]").forEach(function (button) {
+            button.classList.toggle("active", button.dataset.staffFilter === "conflicts");
+          });
+          renderStaffAppointments();
+        }
+        if (target.dataset.staffAction) {
+          var selected = staffAppointments.find(function (item) { return item.id === selectedStaffId; });
+          if (!selected) return;
+          if (target.dataset.staffAction === "check-in") {
+            selected.status = "Checked in";
+            showToast(selected.student + ": Checked in");
+          } else if (target.dataset.staffAction === "consult") {
+            selected.status = "In consultation";
+            showToast(selected.student + ": Consultation started");
+          } else if (target.dataset.staffAction === "complete") {
+            selected.status = "Completed";
+            showToast(selected.student + ": Consultation completed");
+          } else if (target.dataset.staffAction === "late") {
+            selected.status = "Late";
+            showToast(selected.student + " marked as late");
+          } else if (target.dataset.staffAction === "move") {
+            staffShowFreeTimes = true;
+            renderStaffAppointments();
+            return;
+          }
+          renderStaffAppointments();
+        }
+        if (target.dataset.moveTime) {
+          var moving = staffAppointments.find(function (item) { return item.id === selectedStaffId; });
+          if (moving) {
+            var oldTime = moving.time;
+            staffShowFreeTimes = false;
+            moving.time = target.dataset.moveTime;
+            moving.status = "Booked";
+            if (moving.conflict) {
+              moving.conflict = false;
+              staffAppointments.forEach(function (item) {
+                if (item.conflict && item.time === oldTime) {
+                  item.conflict = false;
+                  item.status = "Booked";
+                }
+              });
+              staffFilter = "all";
+              document.querySelectorAll("[data-staff-filter]").forEach(function (button) {
+                button.classList.toggle("active", button.dataset.staffFilter === "all");
+              });
+            }
+            renderStaffAppointments();
+            showToast(moving.student + " moved to " + moving.time);
+          }
+        }
+        if (target.dataset.staffNav) {
+          document.querySelectorAll("[data-staff-nav]").forEach(function (button) {
+            button.classList.toggle("active", button === target);
+          });
+          if (target.dataset.staffNav === "appointments") {
+            document.querySelector("#staff-view .workspace-header h1").textContent = "Appointments";
+            document.querySelector(".staff-table-card").scrollIntoView({ behavior: "smooth", block: "start" });
+          } else if (target.dataset.staffNav === "today") {
+            document.querySelector("#staff-view .workspace-header h1").textContent = "Today’s appointments";
+          } else {
+            showToast(target.dataset.staffNav === "schedule" ? "Clinic schedule selected." : "Student directory selected.");
+          }
+        }
+        if (target.dataset.managerDay) updateManagerDay(target.dataset.managerDay);
+        if (target.dataset.managerNav) {
+          document.querySelectorAll("[data-manager-nav]").forEach(function (button) {
+            button.classList.toggle("active", button === target);
+          });
+          if (target.dataset.managerNav === "appointments") document.getElementById("manager-metrics").scrollIntoView({ behavior: "smooth", block: "center" });
+          if (target.dataset.managerNav === "capacity") document.getElementById("utilisation-card").scrollIntoView({ behavior: "smooth", block: "center" });
+          if (target.dataset.managerNav === "reports") showToast("Weekly report view selected.");
+        }
+        if (target.dataset.action === "simulate-data-error") {
+          managerStatus = "error";
+          renderManagerState();
+        }
+        if (target.dataset.action === "retry-manager") {
+          managerStatus = document.getElementById("manager-period").value === "empty-week" ? "empty" : "ready";
+          renderManagerState();
+          if (managerStatus === "ready") showToast("Dashboard data reloaded.");
+        }
+        if (target.dataset.action === "manager-back") resetManagerDetail();
+        if (target.dataset.action === "manager-settings" || target.dataset.action === "staff-settings") showToast("Workspace settings selected.");
+        if (target.dataset.action === "notifications") showToast("You’re all caught up on notifications.");
+        if (target.dataset.action === "messages") showToast("Your care team is here to help. Secure messaging is ready.");
+        if (target.dataset.action === "appointment-details") showToast("Appointment details are up to date.");
+        if (target.dataset.action === "edit-profile") showToast("Profile details are up to date.");
+      });
+
+      document.getElementById("staff-search").addEventListener("input", renderStaffAppointments);
+      document.getElementById("manager-period").addEventListener("change", function (event) {
+        managerStatus = event.target.value === "empty-week" ? "empty" : "ready";
+        resetManagerDetail();
+        renderManagerState();
+      });
+      document.getElementById("booking-modal").addEventListener("click", function (event) {
+        if (event.target.id === "booking-modal") closeBooking();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeBooking();
+      });
+
+      var upcomingDay = formatDate(defaultVisitDate, { day: "numeric" });
+      var upcomingMonth = formatDate(defaultVisitDate, { month: "short" });
+      document.getElementById("student-greeting").textContent = formatDate(today, { weekday: "long", month: "long", day: "numeric" }).toUpperCase();
+      document.getElementById("staff-date-label").textContent = formatDate(today, { weekday: "long", month: "long", day: "numeric" }) + " · 8:30 AM – 5:00 PM";
+      document.getElementById("next-date-day").textContent = upcomingDay;
+      document.getElementById("next-date-month").textContent = upcomingMonth;
+      document.getElementById("list-date-day").textContent = upcomingDay;
+      document.getElementById("list-date-month").textContent = upcomingMonth;
+      document.getElementById("manager-detail-copy").classList.add("hidden");
+      document.getElementById("manager-detail-empty").classList.remove("hidden");
+      renderStaffAppointments();
+      renderManagerState();
+    }());
+  </script>
+</body>
+</html>
