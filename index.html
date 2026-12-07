@@ -893,7 +893,6 @@
             var month = date.toLocaleString("en", { month: "short" });
             var dayNumber = date.getDate();
             document.getElementById("appointment-list").innerHTML = '<div class="appointment-mini"><div class="date-tile"><strong>' + dayNumber + '</strong><span>' + month + '</span></div><div><strong>' + booking.type + '</strong><span>' + booking.time + ' · Student Health Center</span></div></div>';
-            document.getElementById("next-appointment").innerHTML = '<div class="date-tile"><strong>' + dayNumber + '</strong><span>' + month + '</span></div><div><strong>' + booking.type + '</strong><span>' + booking.time + ' · Student Health Center</span></div>';
             closeBooking();
             setStudentTab("appointments");
             showToast("Booked for " + day + ", " + month + " " + dayNumber + " at " + booking.time + ".");
@@ -932,14 +931,8 @@
         document.getElementById("manager-visits").textContent = values[1];
         document.getElementById("manager-wait").innerHTML = values[2] + ' <span style="font-size:13px;font-weight:600">min</span>';
       });
-      var upcomingDay = formatDate(defaultVisitDate, { day: "numeric" });
-      var upcomingMonth = formatDate(defaultVisitDate, { month: "short" });
       document.getElementById("student-greeting").textContent = formatDate(today, { weekday: "long", month: "long", day: "numeric" }).toUpperCase();
       document.getElementById("staff-date-label").textContent = formatDate(today, { weekday: "long", month: "long", day: "numeric" }) + " · 9:00 AM – 5:00 PM";
-      document.getElementById("next-date-day").textContent = upcomingDay;
-      document.getElementById("next-date-month").textContent = upcomingMonth;
-      document.getElementById("list-date-day").textContent = upcomingDay;
-      document.getElementById("list-date-month").textContent = upcomingMonth;
       document.getElementById("booking-modal").addEventListener("click", function (event) {
         if (event.target.id === "booking-modal") closeBooking();
       });
