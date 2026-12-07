@@ -125,12 +125,6 @@
     .phone-content { padding: 15px 15px 76px; }
     .student-tab-panel { display: none; }
     .student-tab-panel.active { display: block; }
-    .welcome-card { padding: 17px; border-radius: 15px; background: linear-gradient(120deg, #286b48, #39885a); color: white; position: relative; overflow: hidden; }
-    .welcome-card:after { content: ""; position: absolute; width: 125px; height: 125px; border: 1px solid rgba(255,255,255,.18); border-radius: 50%; right: -25px; top: -34px; box-shadow: 0 0 0 19px rgba(255,255,255,.06), 0 0 0 40px rgba(255,255,255,.04); }
-    .welcome-card .eyebrow { color: rgba(255,255,255,.73); font-size: 8px; }
-    .welcome-card h3 { margin: 8px 0 6px; font-size: 16px; max-width: 190px; }
-    .welcome-card p { color: rgba(255,255,255,.78); font-size: 10px; margin: 0 0 12px; }
-    .welcome-card button { border: 0; border-radius: 8px; padding: 8px 10px; color: var(--navy); background: white; font-size: 10px; font-weight: 750; position: relative; z-index: 1; }
     .phone-section-title { display: flex; justify-content: space-between; align-items: center; margin: 19px 0 10px; }
     .phone-section-title strong { font-size: 12px; }
     .phone-section-title button { border: 0; background: none; color: var(--blue); font-size: 9px; font-weight: 700; }
@@ -567,12 +561,6 @@
                 </div>
                 <div class="phone-content">
                   <div class="student-tab-panel active" data-student-tab="home">
-                    <div class="welcome-card"><div class="eyebrow">A little care goes a long way</div><h3>Make time for your wellbeing.</h3><p>Your campus health team is here for you.</p><button data-action="book">Book an appointment&nbsp; →</button></div>
-                    <div class="phone-section-title"><strong>Your next visit</strong><button data-student-nav="appointments">See all</button></div>
-                    <div id="next-appointment" class="appointment-mini">
-                      <div class="date-tile"><strong id="next-date-day"></strong><span id="next-date-month"></span></div>
-                      <div><strong>Wellness check-in</strong><span>10:30 AM · Student Health Center</span></div>
-                    </div>
                     <div class="phone-section-title"><strong>Quick access</strong></div>
                     <div class="quick-actions">
                       <button class="quick-action" data-action="book"><span>＋</span><strong>Book visit</strong></button>
@@ -584,7 +572,7 @@
                     <div class="card card-pad">
                       <div class="card-heading"><h3>My appointments</h3><button class="text-link" data-action="book">+ Book</button></div>
                       <div id="appointment-list">
-                        <div class="appointment-mini"><div class="date-tile"><strong id="list-date-day"></strong><span id="list-date-month"></span></div><div><strong>Wellness check-in</strong><span>10:30 AM · Student Health Center</span></div></div>
+                        <p class="muted" style="font-size:9px;margin:12px 0 0">No appointments booked yet.</p>
                       </div>
                       <p class="muted" style="font-size:9px;margin:12px 0 0">Arrive 10 minutes early and bring your student ID.</p>
                     </div>
@@ -1269,7 +1257,6 @@
         var month = formatDate(visitDate, { month: "short" });
         var dayNumber = visitDate.getDate();
         document.getElementById("appointment-list").innerHTML = '<div class="appointment-mini"><div class="date-tile"><strong>' + dayNumber + '</strong><span>' + month + '</span></div><div><strong>' + booking.reason + '</strong><span>' + booking.time + ' · Student Health Center</span></div></div>';
-        document.getElementById("next-appointment").innerHTML = '<div class="date-tile"><strong>' + dayNumber + '</strong><span>' + month + '</span></div><div><strong>' + booking.reason + '</strong><span>' + booking.time + ' · Student Health Center</span></div>';
         bookingStep = 4;
         bookingOffline = false;
         renderBooking();
@@ -1461,14 +1448,8 @@
         if (event.key === "Escape") closeBooking();
       });
 
-      var upcomingDay = formatDate(defaultVisitDate, { day: "numeric" });
-      var upcomingMonth = formatDate(defaultVisitDate, { month: "short" });
       document.getElementById("student-greeting").textContent = formatDate(today, { weekday: "long", month: "long", day: "numeric" }).toUpperCase();
       document.getElementById("staff-date-label").textContent = formatDate(today, { weekday: "long", month: "long", day: "numeric" }) + " · 8:30 AM – 5:00 PM";
-      document.getElementById("next-date-day").textContent = upcomingDay;
-      document.getElementById("next-date-month").textContent = upcomingMonth;
-      document.getElementById("list-date-day").textContent = upcomingDay;
-      document.getElementById("list-date-month").textContent = upcomingMonth;
       document.getElementById("manager-detail-copy").classList.add("hidden");
       document.getElementById("manager-detail-empty").classList.remove("hidden");
       renderStaffAppointments();
