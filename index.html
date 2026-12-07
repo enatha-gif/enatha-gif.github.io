@@ -370,6 +370,7 @@
     .status-label .state-dot { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #98a399; }
     .status-label[data-status="Completed"] .state-dot, .status-label[data-status="Checked in"] .state-dot { background: #31875a; }
     .status-label[data-status="In consultation"] .state-dot { background: #2f8b61; }
+    .status-label[data-status="Waiting"] .state-dot { background: #e78b35; }
     .status-label[data-status="Booked"] .state-dot { background: #a6aea5; border: 1px solid #788579; }
     .status-label[data-status="Late"] .state-dot, .status-label[data-status="Conflict"] .state-dot { background: var(--amber); }
     .staff-details { padding: 15px 13px; min-height: 247px; }
@@ -392,6 +393,30 @@
     .free-time-buttons button { border: 1px solid #dce5dc; border-radius: 5px; background: #fff; padding: 6px 7px; color: #425347; font-size: 9px; }
     .free-time-buttons button:hover { background: #eaf4ed; }
     .staff-confirmation { margin-top: 12px; padding: 8px 9px; border: 1px solid #d8e6d9; background: #f1f7f1; color: #2f6942; font-size: 10px; font-weight: 700; }
+    .staff-summary-grid, .staff-flow-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px; }
+    .staff-summary-card, .staff-panel-card, .staff-status-card { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+    .staff-summary-card span, .staff-status-card span { display: block; color: #7d8b80; font-size: 9px; }
+    .staff-summary-card strong, .staff-status-card strong { display: block; margin-top: 5px; color: #2a3e30; font-size: 20px; line-height: 1.1; }
+    .staff-summary-card small { display: block; margin-top: 6px; color: #849186; font-size: 9px; }
+    .staff-overview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .staff-panel-card { padding: 15px; }
+    .staff-panel-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+    .staff-panel-heading h2 { margin: 0; color: #2e4133; font-size: 12px; }
+    .staff-panel-heading p { margin: 4px 0 0; color: #879488; font-size: 9px; }
+    .staff-panel-link { padding: 6px 9px; border: 1px solid #dce5dc; border-radius: 7px; background: #fff; color: #2d6943; font-size: 9px; font-weight: 700; white-space: nowrap; }
+    .staff-panel-link:hover { border-color: #9dc5a5; background: #f3f8f3; }
+    .staff-preview-list { display: grid; gap: 8px; }
+    .staff-preview-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #edf0ec; color: #4a5b4e; font-size: 9px; }
+    .staff-preview-row strong { color: #2d4033; }
+    .staff-empty-note { padding: 14px; border: 1px dashed #dce4da; border-radius: 9px; color: #839084; font-size: 10px; text-align: center; }
+    .staff-view-heading { margin: 0 0 10px; color: #607164; font-size: 10px; }
+    .staff-table-card .table-wrap { overflow-x: auto; }
+    .staff-search-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .staff-search-row .search-input { width: min(320px, 100%); min-height: 36px; font-size: 11px; }
+    .staff-select { min-height: 34px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; background: white; color: #445448; font-size: 10px; }
+    .student-row { cursor: pointer; }
+    .student-row:hover, .student-row.selected { background: #edf5ee; }
+    .student-list-count { color: #829083; font-size: 9px; }
 
     .manager-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px; }
     .metric-card { min-width: 0; padding: 12px 13px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
@@ -492,6 +517,7 @@
     @media (max-width: 1050px) {
       .workspace { grid-template-columns: 190px minmax(0,1fr); gap: 13px; }
       .staff-main-grid { grid-template-columns: minmax(0,1fr) 220px; }
+      .staff-summary-grid, .staff-flow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .manager-charts { grid-template-columns: repeat(2, minmax(0,1fr)); }
       .manager-card:last-child { grid-column: 1 / -1; min-height: 170px; }
     }
@@ -507,11 +533,15 @@
       .workspace-tools { width: 100%; }
       .workspace-tools .select { flex: 1; }
       .staff-main-grid { grid-template-columns: 1fr; }
+      .staff-overview-grid { grid-template-columns: 1fr; }
       .staff-details { min-height: 130px; }
       .staff-toolbar { align-items: flex-start; flex-direction: column; }
       .staff-toolbar .search-input { width: 100%; }
       .staff-filters { width: 100%; overflow-x: auto; }
       .staff-filters button { white-space: nowrap; }
+      .staff-search-row { align-items: stretch; flex-direction: column; }
+      .staff-search-row .search-input { width: 100%; }
+      .side-nav button { white-space: nowrap; }
       .manager-stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
       .manager-charts { grid-template-columns: 1fr; }
       .manager-card:last-child { grid-column: auto; }
@@ -612,41 +642,22 @@
             <div class="sidebar-heading"><span class="sidebar-mark">+</span><span>UniCare Staff<small>North Campus Clinic</small></span></div>
             <div class="sidebar-label">WORKSPACE</div>
             <nav class="side-nav">
-              <button class="active" data-staff-nav="today"><span>▦</span>Today</button>
+              <button class="active" aria-current="page" data-staff-nav="overview"><span>▦</span>Overview</button>
               <button data-staff-nav="appointments"><span>▤</span>Appointments</button>
+              <button data-staff-nav="patient-flow"><span>⇢</span>Patient Flow</button>
+              <button data-staff-nav="conflicts"><span>⚠</span>Double Booking / Conflicts</button>
               <button data-staff-nav="schedule"><span>◷</span>Schedule</button>
               <button data-staff-nav="students"><span>♙</span>Students</button>
+              <button data-staff-nav="settings"><span>⚙</span>Settings</button>
             </nav>
             <div class="sidebar-footer"><div class="sidebar-user-avatar">JL</div><div><strong>Jordan Lee</strong><span>Care team</span></div><button aria-label="Staff settings" data-action="staff-settings">···</button></div>
           </aside>
           <div class="workspace-main">
             <div class="workspace-header">
-              <div><div class="eyebrow">Monday clinic · North Campus</div><h1>Today’s appointments</h1><p class="subtitle" id="staff-date-label"></p></div>
+              <div><div class="eyebrow" id="staff-date-label">Monday clinic · North Campus</div><h1 id="staff-page-title">Overview</h1><p class="subtitle" id="staff-page-subtitle">Staff dashboard summary for today.</p></div>
               <div class="workspace-tools"><span class="connection-pill"><i></i> Clinic online</span><button class="primary-button" data-action="staff-add-appointment">＋ New appointment</button></div>
             </div>
-            <div class="staff-toolbar">
-              <input class="search-input" id="staff-search" type="search" placeholder="Search by time, student or reason…" aria-label="Search appointments">
-              <div class="staff-filters" role="group" aria-label="Filter appointments">
-                <button class="active" data-staff-filter="all">All</button>
-                <button data-staff-filter="waiting">Waiting</button>
-                <button data-staff-filter="late">Late</button>
-                <button data-staff-filter="conflicts">Conflicts <span class="filter-count">2</span></button>
-              </div>
-            </div>
-            <div id="staff-conflict-banner" class="conflict-banner hidden"><span class="alert-icon">!</span><div><strong>Double booking: S-1107 and S-1131 at 10:30 with Dr Okello.</strong><span>Review the conflict and move one appointment.</span></div><button class="secondary-button" data-action="review-conflict">Review</button></div>
-            <div class="staff-main-grid">
-              <div class="staff-table-card">
-                <div class="table-wrap">
-                  <table class="staff-table">
-                    <thead><tr><th>Time</th><th>Student</th><th>Reason</th><th>Status</th></tr></thead>
-                    <tbody id="appointment-rows"></tbody>
-                  </table>
-                </div>
-              </div>
-              <aside id="staff-details" class="staff-details">
-                <div class="details-empty"><span class="details-empty-icon">↖</span><strong>Details</strong><p>Select an appointment to see its details and actions.</p></div>
-              </aside>
-            </div>
+            <div id="staff-content"></div>
           </div>
         </div>
       </section>
@@ -734,6 +745,29 @@
       <div class="modal-body" id="booking-body"></div>
       <div class="modal-footer"><button class="secondary-button hidden" id="booking-back" data-action="booking-back">← Back</button><button class="primary-button" id="booking-next" data-action="booking-next">Continue →</button></div>
     </div>
+  </div>
+  <div id="staff-new-appointment-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="staff-new-title">
+    <form id="staff-new-appointment-form" class="modal booking-modal">
+      <div class="modal-head"><h2 id="staff-new-title">Create staff appointment</h2><button type="button" class="close-button" data-action="staff-new-close" aria-label="Close">×</button></div>
+      <div class="modal-body">
+        <p class="muted" style="font-size:10px">Fictional demo appointment for North Campus Clinic.</p>
+        <label class="form-label" for="staff-new-student">Student ID</label>
+        <input class="form-control" id="staff-new-student" name="student" type="text" placeholder="e.g. S-1200" pattern="[A-Za-z0-9\x2d]{2,12}" required>
+        <label class="form-label" for="staff-new-reason">Visit reason</label>
+        <select class="form-control" id="staff-new-reason" name="reason">
+          <option>General consultation</option><option>Follow-up visit</option><option>Nurse check</option><option>Counseling</option>
+        </select>
+        <label class="form-label" for="staff-new-provider">Provider</label>
+        <select class="form-control" id="staff-new-provider" name="provider">
+          <option>Dr Namuli</option><option>Dr Okello</option><option>Nurse Acham</option>
+        </select>
+        <label class="form-label" for="staff-new-time">Appointment time</label>
+        <select class="form-control" id="staff-new-time" name="time">
+          <option>12:30</option><option>13:00</option><option>14:30</option><option>15:00</option>
+        </select>
+      </div>
+      <div class="modal-footer"><button type="button" class="secondary-button" data-action="staff-new-cancel">Cancel</button><button type="submit" class="primary-button">Create appointment</button></div>
+    </form>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -944,8 +978,14 @@
   </script>
   <script>
     (function () {
+      var staffView = "overview";
       var staffFilter = "all";
+      var staffSearchQuery = "";
+      var staffStudentSearch = "";
+      var staffScheduleProvider = "all";
       var selectedStaffId = null;
+      var selectedStudentId = null;
+      var staffAppointmentSequence = 1;
       var staffShowFreeTimes = false;
       var bookingStep = 1;
       var booking = { reason: "General consultation", date: "", time: "09:30" };
@@ -971,7 +1011,8 @@
         { id: "s1107", time: "10:30", student: "S-1107", reason: "General consultation", provider: "Dr Okello", status: "Booked", conflict: true },
         { id: "s1131", time: "10:30", student: "S-1131", reason: "Follow-up visit", provider: "Dr Okello", status: "Booked", conflict: true },
         { id: "s1088", time: "11:00", student: "S-1088", reason: "Nurse check", provider: "Nurse Acham", status: "Booked" },
-        { id: "s1124", time: "11:30", student: "S-1124", reason: "Follow-up visit", provider: "Dr Namuli", status: "Late" }
+        { id: "s1124", time: "11:30", student: "S-1124", reason: "Follow-up visit", provider: "Dr Namuli", status: "Late" },
+        { id: "s1165", time: "10:15", student: "S-1165", reason: "Follow-up visit", provider: "Dr Namuli", status: "Waiting" }
       ];
 
       function showToast(message) {
@@ -1122,21 +1163,25 @@
       }
 
       function staffStatus(item) {
-        return item.conflict && staffFilter === "conflicts" && item.status === "Booked" ? "Conflict" : item.status;
+        return item.conflict ? "Conflict" : item.status;
       }
 
-      function renderStaffDetails() {
-        var panel = document.getElementById("staff-details");
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (character) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[character];
+        });
+      }
+
+      function staffDetailsMarkup() {
         var item = staffAppointments.find(function (appointment) { return appointment.id === selectedStaffId; });
         if (!item) {
-          panel.innerHTML = '<div class="details-empty"><span class="details-empty-icon">↖</span><strong>Details</strong><p>Select an appointment to see its details and actions.</p></div>';
-          return;
+          return '<div class="details-empty"><span class="details-empty-icon">↖</span><strong>Appointment details</strong><p>Select an appointment to review its status and available actions.</p></div>';
         }
         var status = staffStatus(item);
         var actions = "";
-        if (item.conflict && item.status === "Booked") {
-          actions = '<div class="detail-actions"><button data-staff-action="move">Move to another time</button></div>' +
-            '<div class="free-times"><strong>Free times:</strong><div class="free-time-buttons">' +
+        if (item.conflict) {
+          actions = '<div class="detail-actions"><button data-staff-action="move">Choose a new time</button></div>' +
+            '<div class="free-times ' + (staffShowFreeTimes ? "" : "hidden") + '"><strong>Available times:</strong><div class="free-time-buttons">' +
             ["11:30", "12:00", "14:00"].map(function (time) { return '<button data-move-time="' + time + '">' + time + '</button>'; }).join("") +
             '</div></div><p class="booking-hint">The other student will keep the original slot.</p>';
         } else if (item.status === "Booked" || item.status === "Late") {
@@ -1145,45 +1190,195 @@
             '<div class="free-times ' + (staffShowFreeTimes ? "" : "hidden") + '" id="standard-free-times"><strong>Free times:</strong><div class="free-time-buttons">' +
             ["11:30", "12:00", "14:00"].map(function (time) { return '<button data-move-time="' + time + '">' + time + '</button>'; }).join("") + '</div></div>';
         } else if (item.status === "Checked in") {
-          actions = '<div class="detail-actions"><button class="primary-action" data-staff-action="consult">Start consultation</button><button data-staff-action="move">Move to another time</button></div>' +
+          actions = '<div class="detail-actions"><button data-staff-action="wait">Add to waiting queue</button><button class="primary-action" data-staff-action="consult">Start consultation</button><button data-staff-action="move">Move to another time</button></div>' +
             '<div class="free-times ' + (staffShowFreeTimes ? "" : "hidden") + '" id="standard-free-times"><strong>Free times:</strong><div class="free-time-buttons">' +
             ["11:30", "12:00", "14:00"].map(function (time) { return '<button data-move-time="' + time + '">' + time + '</button>'; }).join("") + '</div></div>';
+        } else if (item.status === "Waiting") {
+          actions = '<div class="detail-actions"><button class="primary-action" data-staff-action="consult">Start consultation</button><button data-staff-action="move">Move to another time</button></div>';
         } else if (item.status === "In consultation") {
           actions = '<div class="detail-actions"><button class="primary-action" data-staff-action="complete">Complete consultation</button></div>';
         } else {
           actions = '<div class="staff-confirmation">' + (item.status === "Completed" ? "Visit completed." : "Student is checked in.") + '</div>';
         }
-        panel.innerHTML = '<h2 class="appointment-detail-title">' + item.student + ' · ' + item.time + '</h2>' +
-          '<div class="detail-reason">' + item.reason + '<span>' + item.provider + '</span></div>' +
+        return '<h2 class="appointment-detail-title">' + escapeHtml(item.student) + ' · ' + escapeHtml(item.time) + '</h2>' +
+          '<div class="detail-reason">' + escapeHtml(item.reason) + '<span>' + escapeHtml(item.provider) + '</span></div>' +
           '<div class="detail-status">Status: <strong>' + status + '</strong></div>' + actions;
       }
 
+      function appointmentRow(item) {
+        var status = staffStatus(item);
+        var icon = status === "Completed" || status === "Checked in" ? "✓" : status === "In consultation" ? "●" : status === "Late" || status === "Waiting" ? "◷" : status === "Conflict" ? "⚠" : "○";
+        return '<tr tabindex="0" aria-label="Select ' + escapeHtml(item.student) + ', ' + escapeHtml(item.time) + ', ' + escapeHtml(status) + '" data-staff-row="' + escapeHtml(item.id) + '" class="' + (item.id === selectedStaffId ? "selected " : "") + (status === "Conflict" ? "conflict-row" : "") + '">' +
+          '<td>' + escapeHtml(item.time) + '</td><td><strong>' + escapeHtml(item.student) + '</strong></td><td>' + escapeHtml(item.reason) + '</td>' +
+          '<td><span class="status-label" data-status="' + escapeHtml(status) + '"><i class="state-dot"></i>' + icon + ' ' + escapeHtml(status) + '</span></td></tr>';
+      }
+
+      function appointmentTable(items, emptyMessage) {
+        if (!items.length) return '<div class="staff-empty-note">' + escapeHtml(emptyMessage) + '</div>';
+        return '<div class="staff-table-card"><div class="table-wrap"><table class="staff-table"><thead><tr><th>Time</th><th>Student</th><th>Reason</th><th>Status</th></tr></thead><tbody>' +
+          items.map(appointmentRow).join("") + '</tbody></table></div></div>';
+      }
+
+      function sortedStaffAppointments(items) {
+        return items.slice().sort(function (a, b) { return a.time.localeCompare(b.time) || a.provider.localeCompare(b.provider); });
+      }
+
+      function renderStaffOverview() {
+        var conflicts = staffAppointments.filter(function (item) { return item.conflict; });
+        var waiting = staffAppointments.filter(function (item) { return item.status === "Waiting"; }).length;
+        var inConsultation = staffAppointments.filter(function (item) { return item.status === "In consultation"; }).length;
+        var checkedIn = staffAppointments.filter(function (item) { return item.status === "Checked in"; }).length;
+        var late = staffAppointments.filter(function (item) { return item.status === "Late"; }).length;
+        var upcoming = sortedStaffAppointments(staffAppointments.filter(function (item) { return item.status !== "Completed"; })).slice(0, 4);
+        var upcomingMarkup = upcoming.map(function (item) {
+          return '<div class="staff-preview-row"><span><strong>' + escapeHtml(item.time) + '</strong> · ' + escapeHtml(item.student) + '</span><span>' + escapeHtml(staffStatus(item)) + '</span></div>';
+        }).join("");
+        return '<div class="staff-summary-grid">' +
+          '<article class="staff-summary-card"><span>Appointments today</span><strong>' + staffAppointments.length + '</strong><small>Across the North Campus team</small></article>' +
+          '<article class="staff-summary-card"><span>Waiting</span><strong>' + waiting + '</strong><small>Students awaiting a provider</small></article>' +
+          '<article class="staff-summary-card"><span>In consultation</span><strong>' + inConsultation + '</strong><small>Visits currently in progress</small></article>' +
+          '<article class="staff-summary-card"><span>Conflicts</span><strong>' + conflicts.length + '</strong><small>Appointments needing review</small></article>' +
+          '</div><div class="staff-overview-grid">' +
+          '<section class="staff-panel-card"><div class="staff-panel-heading"><div><h2>Today’s appointment list</h2><p>' + checkedIn + ' checked in · ' + late + ' late arrivals</p></div><button class="staff-panel-link" data-staff-nav="appointments">Open appointments</button></div><div class="staff-preview-list">' + (upcomingMarkup || '<div class="staff-empty-note">No appointments are scheduled.</div>') + '</div></section>' +
+          '<section class="staff-panel-card"><div class="staff-panel-heading"><div><h2>Double booking review</h2><p>' + conflicts.length + ' conflicting appointments</p></div><button class="staff-panel-link" data-staff-nav="conflicts">Review conflicts</button></div>' +
+          (conflicts.length ? '<div class="staff-preview-list">' + conflicts.map(function (item) { return '<div class="staff-preview-row"><span><strong>' + escapeHtml(item.time) + '</strong> · ' + escapeHtml(item.student) + '</span><span>' + escapeHtml(item.provider) + '</span></div>'; }).join("") + '</div>' : '<div class="staff-empty-note">No unresolved conflicts.</div>') +
+          '</section><section class="staff-panel-card"><div class="staff-panel-heading"><div><h2>Patient flow</h2><p>Track check-in through completion.</p></div><button class="staff-panel-link" data-staff-nav="patient-flow">View patient flow</button></div><div class="staff-preview-list">' +
+          '<div class="staff-preview-row"><span>Checked in</span><strong>' + checkedIn + '</strong></div><div class="staff-preview-row"><span>Waiting</span><strong>' + waiting + '</strong></div><div class="staff-preview-row"><span>Late arrivals</span><strong>' + late + '</strong></div></div></section>' +
+          '<section class="staff-panel-card"><div class="staff-panel-heading"><div><h2>Clinic schedule</h2><p>View appointments by provider and time.</p></div><button class="staff-panel-link" data-staff-nav="schedule">Open schedule</button></div><div class="staff-preview-list"><div class="staff-preview-row"><span>Care providers</span><strong>3</strong></div><div class="staff-preview-row"><span>Available slots</span><strong>4</strong></div></div></section></div>';
+      }
+
       function renderStaffAppointments() {
-        var query = document.getElementById("staff-search").value.trim().toLowerCase();
-        var visible = staffAppointments.filter(function (item) {
-          var status = staffStatus(item);
+        var query = staffSearchQuery.trim().toLowerCase();
+        var visible = sortedStaffAppointments(staffAppointments.filter(function (item) {
           var matchesFilter = staffFilter === "all" ||
-            (staffFilter === "waiting" && item.status === "Booked" && !item.conflict) ||
+            (staffFilter === "waiting" && item.status === "Waiting") ||
             (staffFilter === "late" && item.status === "Late") ||
-            (staffFilter === "conflicts" && item.conflict && item.status === "Booked");
-          var matchesSearch = (item.time + " " + item.student + " " + item.reason + " " + status).toLowerCase().indexOf(query) !== -1;
+            (staffFilter === "conflicts" && item.conflict);
+          var matchesSearch = (item.time + " " + item.student + " " + item.reason + " " + item.provider + " " + staffStatus(item)).toLowerCase().indexOf(query) !== -1;
           return matchesFilter && matchesSearch;
+        }));
+        var filters = [["all", "All"], ["waiting", "Waiting"], ["late", "Late"], ["conflicts", "Conflicts"]];
+        var filterMarkup = filters.map(function (filter) {
+          var count = filter[0] === "conflicts" ? ' <span class="filter-count">' + staffAppointments.filter(function (item) { return item.conflict; }).length + '</span>' : "";
+          return '<button class="' + (staffFilter === filter[0] ? "active" : "") + '" data-staff-filter="' + filter[0] + '">' + filter[1] + count + '</button>';
+        }).join("");
+        var conflictBanner = staffFilter === "conflicts" && visible.length ? '<div class="conflict-banner"><span class="alert-icon">!</span><div><strong>Double-booked slots require review.</strong><span>Select an appointment, then move one to a free time.</span></div><button class="secondary-button" data-staff-nav="conflicts">Resolve</button></div>' : "";
+        return '<div class="staff-toolbar"><input class="search-input" id="staff-search" type="search" value="' + escapeHtml(staffSearchQuery) + '" placeholder="Search by time, student, provider or reason…" aria-label="Search appointments"><div class="staff-filters" role="group" aria-label="Filter appointments">' + filterMarkup + '</div></div>' +
+          conflictBanner + '<div class="staff-main-grid">' + appointmentTable(visible, "No appointments match this search or filter.") +
+          '<aside class="staff-details">' + staffDetailsMarkup() + '</aside></div>';
+      }
+
+      function renderStaffPatientFlow() {
+        var statuses = [
+          ["Checked in", "Students who have arrived"],
+          ["Waiting", "In the waiting queue"],
+          ["In consultation", "Currently with a provider"],
+          ["Completed", "Visits finished today"],
+          ["Late", "Expected but not yet checked in"]
+        ];
+        var cards = statuses.map(function (status) {
+          var count = staffAppointments.filter(function (item) { return item.status === status[0]; }).length;
+          return '<article class="staff-status-card"><span>' + status[0] + '</span><strong>' + count + '</strong><small>' + status[1] + '</small></article>';
+        }).join("");
+        return '<div class="staff-flow-grid">' + cards + '</div><p class="staff-view-heading">Select a row to update its check-in or consultation status.</p><div class="staff-main-grid">' +
+          appointmentTable(sortedStaffAppointments(staffAppointments), "No patient flow records.") + '<aside class="staff-details">' + staffDetailsMarkup() + '</aside></div>';
+      }
+
+      function renderStaffConflicts() {
+        var conflicts = sortedStaffAppointments(staffAppointments.filter(function (item) { return item.conflict; }));
+        return '<div class="conflict-banner"><span class="alert-icon">!</span><div><strong>' + conflicts.length + ' appointments have a time/provider conflict.</strong><span>Review the shared slot and move one appointment to an available time.</span></div></div>' +
+          '<div class="staff-main-grid">' + appointmentTable(conflicts, "No unresolved double bookings.") + '<aside class="staff-details">' + staffDetailsMarkup() + '</aside></div>';
+      }
+
+      function renderStaffSchedule() {
+        var providers = ["all", "Dr Namuli", "Dr Okello", "Nurse Acham"];
+        var options = providers.map(function (provider) {
+          return '<option value="' + escapeHtml(provider) + '"' + (staffScheduleProvider === provider ? " selected" : "") + '>' + (provider === "all" ? "All providers" : escapeHtml(provider)) + '</option>';
+        }).join("");
+        var appointments = sortedStaffAppointments(staffAppointments.filter(function (item) { return staffScheduleProvider === "all" || item.provider === staffScheduleProvider; }));
+        return '<div class="staff-search-row"><p class="staff-view-heading">Daily appointments grouped by provider and start time.</p><label><span class="sr-only">Filter schedule by provider</span><select class="staff-select" id="staff-schedule-provider" aria-label="Filter schedule by provider">' + options + '</select></label></div>' +
+          '<div class="staff-main-grid">' + appointmentTable(appointments, "No appointments are scheduled for this provider.") + '<aside class="staff-details">' + staffDetailsMarkup() + '</aside></div>';
+      }
+
+      function renderStudentDetails() {
+        var appointments = staffAppointments.filter(function (item) { return item.student === selectedStudentId; });
+        if (!appointments.length) return '<div class="details-empty"><span class="details-empty-icon">♙</span><strong>Student record</strong><p>Select a fictional student ID to view today’s appointment history.</p></div>';
+        return '<h2 class="appointment-detail-title">' + escapeHtml(selectedStudentId) + '</h2><p class="detail-reason">' + appointments.length + ' appointment' + (appointments.length === 1 ? "" : "s") + ' today</p>' +
+          '<div class="staff-preview-list">' + appointments.map(function (item) { return '<div class="staff-preview-row"><span>' + escapeHtml(item.time) + ' · ' + escapeHtml(item.reason) + '</span><strong>' + escapeHtml(staffStatus(item)) + '</strong></div>'; }).join("") + '</div>' +
+          '<div class="detail-actions"><button class="primary-action" data-action="student-open-appointments" data-student-id="' + escapeHtml(selectedStudentId) + '">Open appointments</button></div>';
+      }
+
+      function renderStaffStudents() {
+        var students = {};
+        staffAppointments.forEach(function (item) {
+          if (!students[item.student]) students[item.student] = [];
+          students[item.student].push(item);
         });
-        visible.sort(function (a, b) { return a.time.localeCompare(b.time); });
-        var rows = document.getElementById("appointment-rows");
-        document.getElementById("staff-conflict-banner").classList.toggle("hidden", staffFilter !== "conflicts");
-        if (!visible.length) {
-          rows.innerHTML = '<tr><td colspan="4" class="staff-empty-row">No appointments match this filter.</td></tr>';
-        } else {
-          rows.innerHTML = visible.map(function (item) {
-            var status = staffStatus(item);
-            var icon = status === "Completed" || status === "Checked in" ? "✓" : status === "In consultation" ? "●" : status === "Late" ? "◷" : status === "Conflict" ? "⚠" : "○";
-            return '<tr data-staff-row="' + item.id + '" class="' + (item.id === selectedStaffId ? "selected " : "") + (status === "Conflict" ? "conflict-row" : "") + '">' +
-              '<td>' + item.time + '</td><td><strong>' + item.student + '</strong></td><td>' + item.reason + '</td>' +
-              '<td><span class="status-label" data-status="' + status + '"><i class="state-dot"></i>' + icon + ' ' + status + '</span></td></tr>';
-          }).join("");
+        var query = staffStudentSearch.trim().toLowerCase();
+        var rows = Object.keys(students).filter(function (student) { return student.toLowerCase().indexOf(query) !== -1; }).sort().map(function (student) {
+          var latest = sortedStaffAppointments(students[student])[0];
+          return '<tr tabindex="0" class="student-row ' + (student === selectedStudentId ? "selected" : "") + '" data-student-id="' + escapeHtml(student) + '">' +
+            '<td><strong>' + escapeHtml(student) + '</strong></td><td>' + students[student].length + '</td><td>' + escapeHtml(latest.reason) + '</td><td>' + escapeHtml(staffStatus(latest)) + '</td></tr>';
+        }).join("");
+        var table = rows ? '<div class="staff-table-card"><div class="table-wrap"><table class="staff-table"><thead><tr><th>Student ID</th><th>Visits today</th><th>Latest reason</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>' : '<div class="staff-empty-note">No fictional student records match this search.</div>';
+        return '<div class="staff-search-row"><input class="search-input" id="staff-student-search" type="search" value="' + escapeHtml(staffStudentSearch) + '" placeholder="Search fictional student IDs…" aria-label="Search students"><span class="student-list-count">' + Object.keys(students).length + ' demo students</span></div>' +
+          '<div class="staff-main-grid">' + table + '<aside class="staff-details">' + renderStudentDetails() + '</aside></div>';
+      }
+
+      function renderStaffSettings() {
+        return '<section class="staff-panel-card"><div class="staff-panel-heading"><div><h2>Staff workspace</h2><p>Demo clinic and signed-in team details.</p></div></div>' +
+          '<div class="staff-preview-list"><div class="staff-preview-row"><span>Clinic</span><strong>North Campus Clinic</strong></div>' +
+          '<div class="staff-preview-row"><span>Staff member</span><strong>Jordan Lee · Care team</strong></div>' +
+          '<div class="staff-preview-row"><span>Clinic hours</span><strong>8:30 AM – 5:00 PM</strong></div>' +
+          '<div class="staff-preview-row"><span>Connection</span><strong>Clinic online</strong></div></div>' +
+          '<p class="muted" style="font-size:9px;margin:14px 0 0">All names and appointment records in this prototype are fictional demonstration data.</p></section>';
+      }
+
+      function renderStaffView() {
+        var activeElement = document.activeElement;
+        var activeId = activeElement && activeElement.id;
+        var selectionStart = activeElement && typeof activeElement.selectionStart === "number" ? activeElement.selectionStart : null;
+        var selectionEnd = activeElement && typeof activeElement.selectionEnd === "number" ? activeElement.selectionEnd : null;
+        var pages = {
+          overview: ["Overview", "Staff dashboard summary for today.", renderStaffOverview],
+          appointments: ["Appointments", "Search, filter and update today’s appointment list.", renderStaffAppointments],
+          "patient-flow": ["Patient Flow", "Track check-in, waiting, consultation and completion.", renderStaffPatientFlow],
+          conflicts: ["Double Booking / Conflicts", "Review overlapping appointments and resolve the shared slots.", renderStaffConflicts],
+          schedule: ["Schedule", "Daily appointments by provider and time.", renderStaffSchedule],
+          students: ["Students", "Fictional student IDs and today’s visit records.", renderStaffStudents],
+          settings: ["Settings", "Staff workspace and clinic information.", renderStaffSettings]
+        };
+        var page = pages[staffView] || pages.overview;
+        document.getElementById("staff-page-title").textContent = page[0];
+        document.getElementById("staff-page-subtitle").textContent = page[1];
+        document.querySelectorAll("[data-staff-nav]").forEach(function (button) {
+          var selected = button.dataset.staffNav === staffView;
+          button.classList.toggle("active", selected);
+          if (selected) button.setAttribute("aria-current", "page");
+          else button.removeAttribute("aria-current");
+        });
+        document.getElementById("staff-content").innerHTML = page[2]();
+        if (activeId) {
+          var replacement = document.getElementById(activeId);
+          if (replacement) {
+            replacement.focus();
+            if (selectionStart !== null && replacement.setSelectionRange) replacement.setSelectionRange(selectionStart, selectionEnd);
+          }
         }
-        renderStaffDetails();
+      }
+
+      function setStaffView(view) {
+        staffView = view;
+        if (view === "appointments") {
+          staffFilter = "all";
+          staffSearchQuery = "";
+        } else if (view === "conflicts") {
+          staffFilter = "conflicts";
+          var firstConflict = staffAppointments.find(function (item) { return item.conflict; });
+          selectedStaffId = firstConflict ? firstConflict.id : null;
+          staffShowFreeTimes = false;
+        }
+        renderStaffView();
       }
 
       function updateManagerDay(day) {
@@ -1264,13 +1459,24 @@
         if (row) {
           selectedStaffId = row.dataset.staffRow;
           staffShowFreeTimes = false;
-          renderStaffAppointments();
+          renderStaffView();
+        }
+        var studentRow = event.target.closest("tr[data-student-id]");
+        if (studentRow) {
+          selectedStudentId = studentRow.dataset.studentId;
+          renderStaffView();
         }
         var target = event.target.closest("button");
         if (!target) return;
         if (target.dataset.studentNav) setStudentTab(target.dataset.studentNav);
         if (target.dataset.action === "book") openBooking();
-        if (target.dataset.action === "staff-add-appointment") showToast("New appointment form opened.");
+        if (target.dataset.action === "staff-add-appointment") {
+          document.getElementById("staff-new-appointment-modal").classList.remove("hidden");
+          document.getElementById("staff-new-student").focus();
+        }
+        if (target.dataset.action === "staff-new-close" || target.dataset.action === "staff-new-cancel") {
+          document.getElementById("staff-new-appointment-modal").classList.add("hidden");
+        }
         if (target.dataset.action === "close-modal") closeBooking();
         if (target.dataset.action === "booking-back") {
           bookingOffline = false;
@@ -1329,19 +1535,14 @@
         }
         if (target.dataset.staffFilter) {
           staffFilter = target.dataset.staffFilter;
-          document.querySelectorAll("[data-staff-filter]").forEach(function (button) {
-            button.classList.toggle("active", button === target);
-          });
-          if (staffFilter === "conflicts") selectedStaffId = "s1107";
-          renderStaffAppointments();
+          if (staffFilter === "conflicts") {
+            var firstConflict = staffAppointments.find(function (item) { return item.conflict; });
+            selectedStaffId = firstConflict ? firstConflict.id : null;
+          }
+          renderStaffView();
         }
         if (target.dataset.action === "review-conflict") {
-          staffFilter = "conflicts";
-          selectedStaffId = "s1107";
-          document.querySelectorAll("[data-staff-filter]").forEach(function (button) {
-            button.classList.toggle("active", button.dataset.staffFilter === "conflicts");
-          });
-          renderStaffAppointments();
+          setStaffView("conflicts");
         }
         if (target.dataset.staffAction) {
           var selected = staffAppointments.find(function (item) { return item.id === selectedStaffId; });
@@ -1349,6 +1550,9 @@
           if (target.dataset.staffAction === "check-in") {
             selected.status = "Checked in";
             showToast(selected.student + ": Checked in");
+          } else if (target.dataset.staffAction === "wait") {
+            selected.status = "Waiting";
+            showToast(selected.student + " added to the waiting queue");
           } else if (target.dataset.staffAction === "consult") {
             selected.status = "In consultation";
             showToast(selected.student + ": Consultation started");
@@ -1360,47 +1564,40 @@
             showToast(selected.student + " marked as late");
           } else if (target.dataset.staffAction === "move") {
             staffShowFreeTimes = true;
-            renderStaffAppointments();
+            renderStaffView();
             return;
           }
-          renderStaffAppointments();
+          renderStaffView();
         }
         if (target.dataset.moveTime) {
           var moving = staffAppointments.find(function (item) { return item.id === selectedStaffId; });
           if (moving) {
             var oldTime = moving.time;
+            var oldProvider = moving.provider;
             staffShowFreeTimes = false;
             moving.time = target.dataset.moveTime;
             moving.status = "Booked";
             if (moving.conflict) {
               moving.conflict = false;
               staffAppointments.forEach(function (item) {
-                if (item.conflict && item.time === oldTime) {
+                if (item.conflict && item.time === oldTime && item.provider === oldProvider) {
                   item.conflict = false;
-                  item.status = "Booked";
                 }
               });
               staffFilter = "all";
-              document.querySelectorAll("[data-staff-filter]").forEach(function (button) {
-                button.classList.toggle("active", button.dataset.staffFilter === "all");
-              });
             }
-            renderStaffAppointments();
+            renderStaffView();
             showToast(moving.student + " moved to " + moving.time);
           }
         }
+        if (target.dataset.action === "student-open-appointments") {
+          setStaffView("appointments");
+          staffSearchQuery = target.dataset.studentId;
+          renderStaffView();
+        }
         if (target.dataset.staffNav) {
-          document.querySelectorAll("[data-staff-nav]").forEach(function (button) {
-            button.classList.toggle("active", button === target);
-          });
-          if (target.dataset.staffNav === "appointments") {
-            document.querySelector("#staff-view .workspace-header h1").textContent = "Appointments";
-            document.querySelector(".staff-table-card").scrollIntoView({ behavior: "smooth", block: "start" });
-          } else if (target.dataset.staffNav === "today") {
-            document.querySelector("#staff-view .workspace-header h1").textContent = "Today’s appointments";
-          } else {
-            showToast(target.dataset.staffNav === "schedule" ? "Clinic schedule selected." : "Student directory selected.");
-          }
+          setStaffView(target.dataset.staffNav);
+          return;
         }
         if (target.dataset.managerDay) updateManagerDay(target.dataset.managerDay);
         if (target.dataset.managerNav) {
@@ -1421,14 +1618,61 @@
           if (managerStatus === "ready") showToast("Dashboard data reloaded.");
         }
         if (target.dataset.action === "manager-back") resetManagerDetail();
-        if (target.dataset.action === "manager-settings" || target.dataset.action === "staff-settings") showToast("Workspace settings selected.");
+        if (target.dataset.action === "staff-settings") {
+          setStaffView("settings");
+          return;
+        }
+        if (target.dataset.action === "manager-settings") showToast("Workspace settings selected.");
         if (target.dataset.action === "notifications") showToast("You’re all caught up on notifications.");
         if (target.dataset.action === "messages") showToast("Your care team is here to help. Secure messaging is ready.");
         if (target.dataset.action === "appointment-details") showToast("Appointment details are up to date.");
         if (target.dataset.action === "edit-profile") showToast("Profile details are up to date.");
       });
 
-      document.getElementById("staff-search").addEventListener("input", renderStaffAppointments);
+      document.addEventListener("input", function (event) {
+        if (event.target.id === "staff-search") {
+          staffSearchQuery = event.target.value;
+          renderStaffView();
+        } else if (event.target.id === "staff-student-search") {
+          staffStudentSearch = event.target.value;
+          renderStaffView();
+        }
+      });
+      document.addEventListener("change", function (event) {
+        if (event.target.id === "staff-schedule-provider") {
+          staffScheduleProvider = event.target.value;
+          renderStaffView();
+        }
+      });
+      document.getElementById("staff-new-appointment-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var studentInput = document.getElementById("staff-new-student");
+        var student = studentInput.value.trim().toUpperCase();
+        var reason = document.getElementById("staff-new-reason").value;
+        var provider = document.getElementById("staff-new-provider").value;
+        var time = document.getElementById("staff-new-time").value;
+        var hasConflict = staffAppointments.some(function (item) {
+          return item.provider === provider && item.time === time && item.status !== "Completed";
+        });
+        if (hasConflict) {
+          staffAppointments.forEach(function (item) {
+            if (item.provider === provider && item.time === time && item.status !== "Completed") item.conflict = true;
+          });
+        }
+        staffAppointments.push({
+          id: "staff-new-" + staffAppointmentSequence++,
+          time: time,
+          student: student,
+          reason: reason,
+          provider: provider,
+          status: "Booked",
+          conflict: hasConflict
+        });
+        document.getElementById("staff-new-appointment-modal").classList.add("hidden");
+        this.reset();
+        setStaffView("appointments");
+        showToast(student + " appointment created");
+      });
       document.getElementById("manager-period").addEventListener("change", function (event) {
         managerStatus = event.target.value === "empty-week" ? "empty" : "ready";
         resetManagerDetail();
@@ -1437,15 +1681,32 @@
       document.getElementById("booking-modal").addEventListener("click", function (event) {
         if (event.target.id === "booking-modal") closeBooking();
       });
+      document.getElementById("staff-new-appointment-modal").addEventListener("click", function (event) {
+        if (event.target.id === "staff-new-appointment-modal") {
+          document.getElementById("staff-new-appointment-modal").classList.add("hidden");
+        }
+      });
       document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") closeBooking();
+        if (event.key === "Escape") {
+          closeBooking();
+          document.getElementById("staff-new-appointment-modal").classList.add("hidden");
+        } else if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-staff-row], tr[data-student-id]")) {
+          event.preventDefault();
+          if (event.target.hasAttribute("data-staff-row")) {
+            selectedStaffId = event.target.dataset.staffRow;
+            staffShowFreeTimes = false;
+          } else {
+            selectedStudentId = event.target.dataset.studentId;
+          }
+          renderStaffView();
+        }
       });
 
       document.getElementById("student-greeting").textContent = formatDate(today, { weekday: "long", month: "long", day: "numeric" }).toUpperCase();
       document.getElementById("staff-date-label").textContent = formatDate(today, { weekday: "long", month: "long", day: "numeric" }) + " · 8:30 AM – 5:00 PM";
       document.getElementById("manager-detail-copy").classList.add("hidden");
       document.getElementById("manager-detail-empty").classList.remove("hidden");
-      renderStaffAppointments();
+      renderStaffView();
       renderManagerState();
     }());
   </script>
