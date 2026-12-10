@@ -155,6 +155,7 @@
       line-height: 1.55;
     }
     .sign-out-button { padding: 8px 11px; font-size: 11px; }
+    .student-sign-out { width: 100%; margin-top: 16px; }
 
     /* Student flow */
     .student-layout { display: grid; grid-template-columns: 1fr; gap: 0; align-items: center; max-width: none; margin: 0 auto; }
@@ -693,7 +694,7 @@
       <div class="top-actions">
         <button class="icon-button" aria-label="Notifications" data-action="notifications">♧<span class="notification-dot"></span></button>
         <div class="user-chip"><div class="avatar" id="top-avatar">AM</div><span id="top-name">Ava Morgan</span></div>
-        <button class="secondary-button sign-out-button" data-action="sign-out">Sign out</button>
+        <button id="top-sign-out" class="secondary-button sign-out-button" data-action="sign-out">Sign out</button>
       </div>
     </header>
 
@@ -766,6 +767,7 @@
                       <div class="appointment-mini"><div class="avatar">AM</div><div><strong>Ava Morgan</strong><span>Student · Class of 2027</span></div></div>
                       <div class="visit-divider"></div><div class="visit-meta"><span>Campus</span><strong>North Campus</strong></div>
                       <div class="visit-divider"></div><div class="visit-meta"><span>Student email</span><strong>ava.m@uni.edu</strong></div>
+                      <button class="secondary-button student-sign-out" data-action="sign-out">Sign out</button>
                     </div>
                   </div>
                 </div>
@@ -1308,6 +1310,7 @@
         });
         document.getElementById("top-avatar").textContent = role === "student" ? "AM" : role === "staff" ? "JL" : "PC";
         document.getElementById("top-name").textContent = role === "student" ? "Ava Morgan" : role === "staff" ? "Jordan Lee" : "Priya Carter";
+        document.getElementById("top-sign-out").classList.toggle("hidden", role === "student");
       }
 
       function setStudentTab(tab) {
