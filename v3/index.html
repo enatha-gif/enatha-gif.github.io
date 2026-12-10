@@ -5,6 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f8fc">
   <title>UniCare — Version 3</title>
+  <script>
+    (function () {
+      var url = new URL(window.location.href);
+      var refreshParam = "_fresh";
+      var navigation = window.performance && window.performance.getEntriesByType
+        ? window.performance.getEntriesByType("navigation")[0]
+        : null;
+      if (navigation && navigation.type === "reload" && !url.searchParams.has(refreshParam)) {
+        url.searchParams.set(refreshParam, String(Date.now()));
+        window.location.replace(url.href);
+        return;
+      }
+      if (url.searchParams.has(refreshParam)) {
+        url.searchParams.delete(refreshParam);
+        window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+      }
+    }());
+  </script>
   <style>
     :root {
       color-scheme: light;
