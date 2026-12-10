@@ -102,6 +102,60 @@
     .muted { color: var(--muted); }
     .hidden { display: none !important; }
 
+    .auth-page {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 40px 20px;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(231,139,53,.12), transparent 28%),
+        radial-gradient(circle at 85% 85%, rgba(44,128,81,.12), transparent 30%);
+    }
+    .auth-card {
+      width: min(100%, 430px);
+      padding: 34px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(255,255,255,.96);
+      box-shadow: var(--shadow);
+    }
+    .auth-brand { display: flex; align-items: center; gap: 11px; margin-bottom: 30px; }
+    .auth-card h1 { margin-top: 9px; font-size: 27px; }
+    .auth-card .subtitle { margin-bottom: 22px; }
+    .auth-roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+    .auth-role {
+      padding: 12px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--muted);
+      background: white;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .auth-role.active { border-color: var(--blue); color: var(--navy); background: var(--blue-soft); }
+    .auth-label { display: block; margin: 15px 0 7px; color: var(--ink); font-size: 12px; font-weight: 650; }
+    .auth-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 11px 12px;
+      border: 1px solid var(--control-border);
+      border-radius: 9px;
+      color: var(--ink);
+      background: white;
+      font-size: 13px;
+    }
+    .auth-submit { width: 100%; min-height: 45px; margin-top: 20px; font-size: 13px; }
+    .auth-demo-note {
+      margin: 16px 0 0;
+      padding: 11px 12px;
+      border-radius: 9px;
+      color: #647568;
+      background: #f3f7f2;
+      font-size: 10px;
+      line-height: 1.55;
+    }
+    .sign-out-button { padding: 8px 11px; font-size: 11px; }
+
     /* Student flow */
     .student-layout { display: grid; grid-template-columns: 1fr; gap: 0; align-items: center; max-width: none; margin: 0 auto; }
     .student-intro { max-width: 330px; }
@@ -626,24 +680,49 @@
 </head>
 <body>
   <div class="app-shell">
-    <header class="topbar">
+    <header id="app-topbar" class="topbar hidden">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">+</div>
         <div><div class="brand-name">UniCare</div><div class="brand-caption">Campus health, made simple</div></div>
       </div>
-      <nav class="role-switch" aria-label="Choose a prototype flow">
+      <nav class="role-switch" aria-label="Choose a prototype view">
         <button class="active" data-role="student">A · Student mobile</button>
         <button data-role="staff">B · Staff dashboard</button>
-        <button data-role="manager">C · Manager</button>
+        <button data-role="manager">C · Manager prototype</button>
       </nav>
       <div class="top-actions">
         <button class="icon-button" aria-label="Notifications" data-action="notifications">♧<span class="notification-dot"></span></button>
         <div class="user-chip"><div class="avatar" id="top-avatar">AM</div><span id="top-name">Ava Morgan</span></div>
+        <button class="secondary-button sign-out-button" data-action="sign-out">Sign out</button>
       </div>
     </header>
 
     <main>
-      <section id="student-view" class="page">
+      <section id="login-view" class="auth-page" aria-labelledby="login-title">
+        <div class="auth-card">
+          <div class="auth-brand">
+            <div class="brand-mark" aria-hidden="true">+</div>
+            <div><div class="brand-name">UniCare</div><div class="brand-caption">Campus health, made simple</div></div>
+          </div>
+          <div class="eyebrow">Campus clinic portal</div>
+          <h1 id="login-title">Welcome back</h1>
+          <p id="login-subtitle" class="subtitle">Sign in to manage your campus care.</p>
+          <div class="auth-roles" role="group" aria-label="Choose account type">
+            <button type="button" class="auth-role active" data-login-role="student" aria-pressed="true">Student</button>
+            <button type="button" class="auth-role" data-login-role="staff" aria-pressed="false">Clinic staff</button>
+            <button type="button" class="auth-role" data-login-role="manager" aria-pressed="false">Manager</button>
+          </div>
+          <form id="login-form">
+            <label class="auth-label" for="login-email">Email address</label>
+            <input class="auth-input" id="login-email" name="email" type="email" autocomplete="username" placeholder="you@university.edu" required>
+            <label class="auth-label" for="login-password">Password</label>
+            <input class="auth-input" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            <button class="primary-button auth-submit" id="login-submit" type="submit">Sign in as student</button>
+          </form>
+          <p class="auth-demo-note">Prototype sign-in only. Enter any valid email and a password to open the selected sample view. Credentials are not sent, stored, or verified.</p>
+        </div>
+      </section>
+      <section id="student-view" class="page hidden">
         <div class="student-layout">
           <div class="phone-wrap">
             <div class="phone">
@@ -1119,6 +1198,7 @@
       var managerActiveSection = "overview";
       var managerData = null;
       var managerComparisonData = null;
+      var loginRole = "student";
       var managerDemoWeeks = {
         "this-week": {
           days: [
@@ -1198,6 +1278,25 @@
           date.setDate(date.getDate() + 1);
         }
         return days;
+      }
+
+      function setLoginRole(role) {
+        loginRole = role;
+        document.querySelectorAll("[data-login-role]").forEach(function (button) {
+          var selected = button.dataset.loginRole === role;
+          button.classList.toggle("active", selected);
+          button.setAttribute("aria-pressed", String(selected));
+        });
+        document.getElementById("login-subtitle").textContent = role === "student"
+          ? "Sign in to manage your campus care."
+          : role === "staff"
+            ? "Sign in to support students and manage clinic care."
+            : "Sign in to review clinic operations and reports.";
+        document.getElementById("login-submit").textContent = role === "student"
+          ? "Sign in as student"
+          : role === "staff"
+            ? "Sign in as clinic staff"
+            : "Sign in as manager";
       }
 
       function switchRole(role) {
@@ -1843,6 +1942,17 @@
         button.addEventListener("click", function () { switchRole(button.dataset.role); });
       });
 
+      document.querySelectorAll("[data-login-role]").forEach(function (button) {
+        button.addEventListener("click", function () { setLoginRole(button.dataset.loginRole); });
+      });
+      document.getElementById("login-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        document.getElementById("login-view").classList.add("hidden");
+        document.getElementById("app-topbar").classList.remove("hidden");
+        event.currentTarget.reset();
+        switchRole(loginRole);
+      });
+
       document.addEventListener("click", function (event) {
         var row = event.target.closest("[data-staff-row]");
         if (row) {
@@ -1857,6 +1967,17 @@
         }
         var target = event.target.closest("button");
         if (!target) return;
+        if (target.dataset.action === "sign-out") {
+          document.getElementById("login-form").reset();
+          document.getElementById("app-topbar").classList.add("hidden");
+          document.getElementById("login-view").classList.remove("hidden");
+          ["student", "staff", "manager"].forEach(function (role) {
+            document.getElementById(role + "-view").classList.add("hidden");
+          });
+          setLoginRole("student");
+          document.getElementById("login-email").focus();
+          return;
+        }
         if (target.dataset.studentNav) setStudentTab(target.dataset.studentNav);
         if (target.dataset.action === "book") openBooking(false);
         if (target.dataset.action === "reschedule-appointment") openBooking(true);
